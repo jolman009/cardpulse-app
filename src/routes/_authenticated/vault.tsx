@@ -1,0 +1,109 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { AppShell, TopBar } from "@/components/app-shell";
+import { cardsQuery, cardTitle, usd, useSignedUrl, type Card } from "@/lib/cards";
+
+export const Route = createFileRoute("/_authenticated/vault")({
+  head: () => ({
+    meta: [
+      { title: "Vault — Diamond Vault" },
+      { name: "description", content: "Search, filter and sort your baseball card inventory." },
+      { property: "og:title", content: "Vault — Diamond Vault" },
+      { property: "og:description", content: "Your full baseball card inventory." },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(cardsQuery),
+  component: Vault,
+});
+
+const FILTERS = ["All", "Graded", "Raw", "Unverified"] as const;
+const SORTS = { value: "Value", recent: "Recent", year: "Year", player: "Player" } as const;
+
+function Vault() {
+  const { data: cards } = useSuspenseQuery(cardsQuery);
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [sort, setSort] = useState<keyof typeof SORTS>("value");
+
+  const list = useMemo(() => {
+    const s = q.toLowerCase();
+    return cards
+      .filter((c) =>
+        !s || [c.player, c.team, c.set_name, c.manufacturer, c.year, c.card_number, c.category].some((v) => String(v ?? "").toLowerCase().includes(s)),
+      )
+      .filter((c) =>
+        filter === "All" ? true : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : c.verification === "unverified",
+      )
+      .sort((a, b) =>
+        sort === "value"
+          ? Number(b.estimated_value ?? 0) - Number(a.estimated_value ?? 0)
+          : sort === "year"
+            ? (a.year ?? 9999) - (b.year ?? 9999)
+            : sort === "player"
+              ? a.player.localeCompare(b.player)
+              : b.created_at.localeCompare(a.created_at),
+      );
+  }, [cards, q, filter, sort]);
+
+  return (
+    <AppShell header={<TopBar left="Vault // inventory" right={`${list.length}/${cards.length}`} />}>
+      <div className="space-y-3 px-4 pt-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search player, team, set…"
+            className="h-11 rounded-[10px] border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
+          />
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
+            className="h-11 rounded-[10px] border border-border bg-surface px-2 font-mono text-[11px] uppercase outline-none"
+          >
+            {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k} className="bg-background">{v}</option>)}
+          </select>
+        </div>
+        <div className="flex gap-2 overflow-x-auto font-mono text-[11px] uppercase">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        {list.length === 0 ? (
+          <p className="py-10 text-center font-mono text-xs text-muted-foreground">
+            {cards.length ? "No cards match." : "Your vault is empty."}
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 pb-4">
+            {list.map((c) => <Tile key={c.id} c={c} />)}
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
+
+function Tile({ c }: { c: Card }) {
+  const { data: url } = useSignedUrl(c.front_path);
+  return (
+    <Link to="/card/$id" params={{ id: c.id }} className="rounded-[10px] border border-border bg-surface p-2">
+      <div className="relative aspect-[5/7] overflow-hidden rounded-[6px] bg-surface2">
+        {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-cover" /> : (
+          <span className="absolute inset-0 grid place-items-center font-mono text-[10px] text-muted-foreground">{c.year ?? "—"}</span>
+        )}
+      </div>
+      <div className="mt-2 truncate text-[12px] font-semibold">{c.player || "Unknown"}</div>
+      <div className="truncate text-[11px] text-muted-foreground">{cardTitle(c)}</div>
+      <div className="mt-1 flex items-center justify-between font-mono text-[10px]">
+        <span className="text-primary">{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</span>
+        <span className="text-muted-foreground">{c.grade ? `${c.grading_company ?? ""} ${c.grade}` : "Raw"}</span>
+      </div>
+    </Link>
+  );
+}
