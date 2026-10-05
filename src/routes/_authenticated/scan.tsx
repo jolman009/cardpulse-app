@@ -1,0 +1,165 @@
+import { createFileRoute, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import { AppShell, Panel, TopBar } from "@/components/app-shell";
+import { CardForm, type CardDraft } from "@/components/card-form";
+import { identifyCard } from "@/lib/ai.functions";
+import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/scan")({
+  head: () => ({
+    meta: [
+      { title: "Scan a card — Diamond Vault" },
+      { name: "description", content: "Photograph a baseball card to identify and add it to your vault." },
+      { property: "og:title", content: "Scan a card — Diamond Vault" },
+      { property: "og:description", content: "Camera-based baseball card identification." },
+    ],
+  }),
+  component: Scan,
+});
+
+const EMPTY: CardDraft = { player: "", verification: "unverified" };
+
+function Scan() {
+  const { user } = useRouteContext({ from: "/_authenticated" });
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const identify = useServerFn(identifyCard);
+  const [front, setFront] = useState<string | null>(null);
+  const [back, setBack] = useState<string | null>(null);
+  const [draft, setDraft] = useState<CardDraft | null>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [busy, setBusy] = useState<"id" | "save" | null>(null);
+  const frontRef = useRef<HTMLInputElement>(null);
+  const backRef = useRef<HTMLInputElement>(null);
+
+  async function pick(file: File | undefined, side: "front" | "back") {
+    if (!file) return;
+    const url = await fileToDataUrl(file);
+    side === "front" ? setFront(url) : setBack(url);
+  }
+
+  async function runIdentify() {
+    if (!front) return;
+    setBusy("id");
+    try {
+      const r = await identify({ data: { front, back } });
+      const { confidence: conf, ...rest } = r as Record<string, unknown> & { confidence?: number };
+      setConfidence(typeof conf === "number" ? conf : null);
+      const graded = !!rest.grading_company && !!rest.grade;
+      setDraft({ ...EMPTY, ...(rest as CardDraft), player: (rest.player as string) ?? "", verification: graded ? "graded" : "unverified" });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Identification failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function save() {
+    if (!draft) return;
+    if (!draft.player?.trim()) return toast.error("Player name is required");
+    setBusy("save");
+    try {
+      const front_path = front ? await uploadPhoto(user.id, front, "front") : null;
+      const back_path = back ? await uploadPhoto(user.id, back, "back") : null;
+      const { data, error } = await supabase.from("cards").insert({ ...draft, front_path, back_path }).select().single();
+      if (error) throw error;
+      if (data.estimated_value != null) {
+        await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
+      }
+      await qc.invalidateQueries();
+      toast.success("Added to vault");
+      navigate({ to: "/card/$id", params: { id: data.id } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Save failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <AppShell header={<TopBar left="Scan // capture" right={draft ? "review" : "step 1/2"} />}>
+      <div className="space-y-4 px-4 pt-5 animate-rise">
+        <div className="grid grid-cols-2 gap-3">
+          {(["front", "back"] as const).map((side) => {
+            const img = side === "front" ? front : back;
+            return (
+              <button
+                key={side}
+                onClick={() => (side === "front" ? frontRef : backRef).current?.click()}
+                className="relative aspect-[5/7] overflow-hidden rounded-[10px] border border-primary/40 bg-surface"
+              >
+                {img ? (
+                  <img src={img} alt={`Card ${side}`} className="absolute inset-0 size-full object-cover" />
+                ) : (
+                  <span className="absolute inset-0 grid place-items-center font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+                    + {side}{side === "back" ? " (optional)" : ""}
+                  </span>
+                )}
+                {busy === "id" && <span className="absolute inset-x-2 h-0.5 bg-primary animate-sweep" />}
+                <span className="absolute left-1.5 top-1.5 size-4 rounded-tl-md border-l-2 border-t-2 border-primary" />
+                <span className="absolute right-1.5 top-1.5 size-4 rounded-tr-md border-r-2 border-t-2 border-primary" />
+                <span className="absolute bottom-1.5 left-1.5 size-4 rounded-bl-md border-b-2 border-l-2 border-primary" />
+                <span className="absolute bottom-1.5 right-1.5 size-4 rounded-br-md border-b-2 border-r-2 border-primary" />
+              </button>
+            );
+          })}
+        </div>
+        <input ref={frontRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target.files?.[0], "front")} />
+        <input ref={backRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target.files?.[0], "back")} />
+
+        {!draft && (
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => setDraft({ ...EMPTY })}
+              className="h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold"
+            >
+              Enter manually
+            </button>
+            <button
+              disabled={!front || !!busy}
+              onClick={runIdentify}
+              className="h-12 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-40"
+            >
+              {busy === "id" ? "Reading card…" : "Identify"}
+            </button>
+          </div>
+        )}
+
+        {draft && (
+          <>
+            <Panel>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-primary">
+                  {confidence != null ? `Match · ${Math.round(confidence * 100)}%` : "Manual entry"}
+                </span>
+                <span className="font-mono text-[11px] text-muted-foreground">{usd(draft.estimated_value ?? null)} AI est.</span>
+              </div>
+              {draft.value_note && <p className="mt-2 text-xs text-muted-foreground">{draft.value_note}</p>}
+              <p className="mt-2 text-xs text-muted-foreground">Review every field — AI can misread cards.</p>
+            </Panel>
+            <CardForm value={draft} onChange={setDraft} />
+            <div className="grid grid-cols-2 gap-3 pb-4">
+              <button
+                onClick={() => { setDraft(null); setConfidence(null); }}
+                className="h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold"
+              >
+                Back
+              </button>
+              <button
+                disabled={!!busy}
+                onClick={save}
+                className="h-12 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-40"
+              >
+                {busy === "save" ? "Saving…" : "Add to vault"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </AppShell>
+  );
+}

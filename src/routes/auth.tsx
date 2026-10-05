@@ -1,0 +1,82 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Sign in — Diamond Vault" },
+      { name: "description", content: "Sign in to your Diamond Vault baseball card collection." },
+      { property: "og:title", content: "Sign in — Diamond Vault" },
+      { property: "og:description", content: "Access your baseball card vault." },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (mode === "in") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        navigate({ to: "/home" });
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        if (data.session) navigate({ to: "/home" });
+        else toast.success("Check your email to confirm your account.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Sign in failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function google() {
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (r.error) return toast.error("Google sign-in failed");
+    if (r.redirected) return;
+    navigate({ to: "/home" });
+  }
+
+  const field = "h-12 w-full rounded-[10px] border border-border bg-surface px-4 text-sm outline-none focus:border-primary";
+
+  return (
+    <div className="min-h-screen bg-background grid-bg text-foreground">
+      <div className="mx-auto flex min-h-screen max-w-[430px] flex-col justify-center px-5 animate-rise">
+        <p className="label-mono">{mode === "in" ? "Access vault" : "Create vault"}</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">{mode === "in" ? "Welcome back" : "Start your collection"}</h1>
+        <button onClick={google} className="mt-6 h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold">
+          Continue with Google
+        </button>
+        <div className="my-4 flex items-center gap-3 label-mono"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+        <form onSubmit={submit} className="space-y-3">
+          <input className={field} type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className={field} type="password" required minLength={6} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button disabled={busy} className="h-12 w-full rounded-[10px] bg-primary font-semibold text-primary-foreground disabled:opacity-60">
+            {busy ? "…" : mode === "in" ? "Sign in" : "Create account"}
+          </button>
+        </form>
+        <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="mt-4 text-sm text-muted-foreground">
+          {mode === "in" ? "New here? Create an account" : "Have an account? Sign in"}
+        </button>
+      </div>
+    </div>
+  );
+}
