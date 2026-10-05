@@ -14,7 +14,116 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cards: {
+        Row: {
+          back_path: string | null
+          card_number: string | null
+          category: string | null
+          cert_number: string | null
+          condition: string | null
+          created_at: string
+          estimated_value: number | null
+          front_path: string | null
+          grade: string | null
+          grading_company: string | null
+          id: string
+          manufacturer: string | null
+          notes: string | null
+          player: string
+          purchase_price: number | null
+          set_name: string | null
+          team: string | null
+          updated_at: string
+          user_id: string
+          value_note: string | null
+          verification: Database["public"]["Enums"]["verification_status"]
+          year: number | null
+        }
+        Insert: {
+          back_path?: string | null
+          card_number?: string | null
+          category?: string | null
+          cert_number?: string | null
+          condition?: string | null
+          created_at?: string
+          estimated_value?: number | null
+          front_path?: string | null
+          grade?: string | null
+          grading_company?: string | null
+          id?: string
+          manufacturer?: string | null
+          notes?: string | null
+          player?: string
+          purchase_price?: number | null
+          set_name?: string | null
+          team?: string | null
+          updated_at?: string
+          user_id?: string
+          value_note?: string | null
+          verification?: Database["public"]["Enums"]["verification_status"]
+          year?: number | null
+        }
+        Update: {
+          back_path?: string | null
+          card_number?: string | null
+          category?: string | null
+          cert_number?: string | null
+          condition?: string | null
+          created_at?: string
+          estimated_value?: number | null
+          front_path?: string | null
+          grade?: string | null
+          grading_company?: string | null
+          id?: string
+          manufacturer?: string | null
+          notes?: string | null
+          player?: string
+          purchase_price?: number | null
+          set_name?: string | null
+          team?: string | null
+          updated_at?: string
+          user_id?: string
+          value_note?: string | null
+          verification?: Database["public"]["Enums"]["verification_status"]
+          year?: number | null
+        }
+        Relationships: []
+      }
+      valuations: {
+        Row: {
+          card_id: string
+          id: string
+          recorded_at: string
+          source: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          card_id: string
+          id?: string
+          recorded_at?: string
+          source?: string
+          user_id?: string
+          value: number
+        }
+        Update: {
+          card_id?: string
+          id?: string
+          recorded_at?: string
+          source?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "valuations_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +132,11 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      verification_status:
+        | "unverified"
+        | "user_reported"
+        | "graded"
+        | "authenticated"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +263,13 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      verification_status: [
+        "unverified",
+        "user_reported",
+        "graded",
+        "authenticated",
+      ],
+    },
   },
 } as const
