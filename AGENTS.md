@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Card data is read/written from the browser via the Cloud client under RLS (owner-only); AI calls live in `src/lib/ai.functions.ts` server functions behind `requireSupabaseAuth` — keeps the AI key server-side.
+- Value history is append-only rows in `valuations`; charts derive from them — no external pricing feed yet, so all values are labeled AI estimates.
+- "Authenticated" verification is never user-selectable — only a trusted third-party source may set it.
+- Signed-in screens live under `src/routes/_authenticated/` and share `AppShell` (bottom tab bar).
