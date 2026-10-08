@@ -47,10 +47,10 @@ function Scan() {
     setBusy("id");
     try {
       const r = await identify({ data: { front, back } });
-      const { confidence: conf, ...rest } = r as Record<string, unknown> & { confidence?: number };
+      const { confidence: conf, ...rest } = r;
       setConfidence(typeof conf === "number" ? conf : null);
       const graded = !!rest.grading_company && !!rest.grade;
-      setDraft({ ...EMPTY, ...(rest as CardDraft), player: (rest.player as string) ?? "", verification: graded ? "graded" : "unverified" });
+      setDraft({ ...EMPTY, ...rest, player: rest.player ?? "", verification: graded ? "graded" : "unverified" });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Identification failed");
     } finally {
@@ -60,7 +60,7 @@ function Scan() {
 
   async function save() {
     if (!draft) return;
-    if (!draft.player?.trim()) return toast.error("Player name is required");
+    if (!draft.player?.trim()) { toast.error("Player name is required"); return; }
     setBusy("save");
     try {
       const front_path = front ? await uploadPhoto(user.id, front, "front") : null;

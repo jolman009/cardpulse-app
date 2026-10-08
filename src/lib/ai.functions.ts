@@ -57,6 +57,13 @@ async function callGateway(content: unknown[]): Promise<string> {
   return text;
 }
 
+export type Identified = {
+  player: string | null; team: string | null; year: number | null; manufacturer: string | null;
+  set_name: string | null; card_number: string | null; condition: string | null;
+  grading_company: string | null; grade: string | null; cert_number: string | null;
+  estimated_value: number | null; value_note: string | null; confidence: number | null;
+};
+
 function parseJson(text: string) {
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) throw new Error("Could not read the AI response");
@@ -77,7 +84,7 @@ export const identifyCard = createServerFn({ method: "POST" })
       { type: "input_image", image_url: data.front },
     ];
     if (data.back) content.push({ type: "input_image", image_url: data.back });
-    return parseJson(await callGateway(content)) as Record<string, unknown>;
+    return parseJson(await callGateway(content)) as Identified;
   });
 
 export const estimateValue = createServerFn({ method: "POST" })

@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/card/$id")({
       <Link to="/vault">Card not found — back to vault</Link>
     </div>
   ),
-  errorComponent: ({ error }) => <div className="p-6 text-sm text-destructive">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-sm text-destructive">{(error as Error).message}</div>,
   component: Detail,
 });
 
@@ -87,7 +87,7 @@ function Detail() {
       await supabase.from("valuations").insert({ card_id: card.id, value: editing.estimated_value, source: "user" });
     }
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries();
     setEditing(null);
     toast.success("Saved");
