@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell, Panel, TopBar } from "@/components/app-shell";
+import { CameraCapture } from "@/components/camera-capture";
 import { CardForm, type CardDraft } from "@/components/card-form";
 import { identifyCard } from "@/lib/ai.functions";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
@@ -33,6 +34,7 @@ function Scan() {
   const [draft, setDraft] = useState<CardDraft | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
   const [busy, setBusy] = useState<"id" | "save" | null>(null);
+  const [cam, setCam] = useState<"front" | "back" | null>(null);
   const frontRef = useRef<HTMLInputElement>(null);
   const backRef = useRef<HTMLInputElement>(null);
 
@@ -89,7 +91,7 @@ function Scan() {
             return (
               <button
                 key={side}
-                onClick={() => (side === "front" ? frontRef : backRef).current?.click()}
+                onClick={() => setCam(side)}
                 className="relative aspect-[5/7] overflow-hidden rounded-[10px] border border-primary/40 bg-surface"
               >
                 {img ? (
@@ -110,6 +112,15 @@ function Scan() {
         </div>
         <input ref={frontRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target.files?.[0], "front")} />
         <input ref={backRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target.files?.[0], "back")} />
+
+        {cam && (
+          <CameraCapture
+            side={cam}
+            onClose={() => setCam(null)}
+            onCapture={(url) => { cam === "front" ? setFront(url) : setBack(url); setCam(null); }}
+            onFallback={() => { const r = cam === "front" ? frontRef : backRef; setCam(null); setTimeout(() => r.current?.click(), 0); }}
+          />
+        )}
 
         {!draft && (
           <div className="grid grid-cols-2 gap-3">
