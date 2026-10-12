@@ -58,7 +58,6 @@ function Analytics() {
     // per-card movers in range
     const per = new Map<string, { first: number; last: number }>();
     for (const v of sorted) {
-      const t = +new Date(v.recorded_at);
       const e = per.get(v.card_id);
       const val = Number(v.value);
       if (!e) per.set(v.card_id, { first: val, last: val });
