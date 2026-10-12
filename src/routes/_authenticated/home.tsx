@@ -54,6 +54,7 @@ function Home() {
                   />
                 ))}
           </div>
+          <Link to="/analytics" className="mt-3 inline-block font-mono text-[10px] uppercase tracking-wider text-primary">Explore analytics →</Link>
         </Panel>
       </div>
 
