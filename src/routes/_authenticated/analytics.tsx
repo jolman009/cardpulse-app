@@ -38,7 +38,7 @@ function Analytics() {
     const sorted = [...vals].sort((a, b) => +new Date(a.recorded_at) - +new Date(b.recorded_at));
     const days = RANGES[range];
     const now = Date.now();
-    const start = days ? now - days * DAY : sorted.length ? +new Date(sorted[0].recorded_at) : now;
+    const start = days ? now - days * DAY : sorted.length ? +new Date(sorted[0]!.recorded_at) : now;
     // running portfolio total at each event
     const latest = new Map<string, number>();
     const points: { t: number; total: number }[] = [];
@@ -52,7 +52,7 @@ function Analytics() {
     }
     const first = baseline ?? points[0]?.total ?? 0;
     const pts = baseline != null ? [{ t: start, total: baseline }, ...points] : points;
-    const last = pts.length ? pts[pts.length - 1].total : 0;
+    const last = pts.length ? pts[pts.length - 1]!.total : 0;
     if (pts.length === 1) pts.push({ t: now, total: last });
 
     // per-card movers in range
@@ -63,7 +63,6 @@ function Analytics() {
       const val = Number(v.value);
       if (!e) per.set(v.card_id, { first: val, last: val });
       else {
-        if (t >= start && e.first === per.get(v.card_id)!.first && t < start) e.first = val;
         e.last = val;
       }
     }
