@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/card/$id")({
       { title: "Card detail — Diamond Vault" },
       { name: "description", content: "Card details, verification status and estimated value history." },
       { property: "og:title", content: "Card detail — Diamond Vault" },
-      { property: "og:description", content: "Baseball card details and value history." },
+      { property: "og:description", content: "Sports card details and value history." },
     ],
   }),
   loader: async ({ context, params }) => {

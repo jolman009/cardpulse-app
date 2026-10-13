@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/analytics")({
       { title: "Analytics — Diamond Vault" },
       { name: "description", content: "Explore your collection's value, trends and breakdowns over time." },
       { property: "og:title", content: "Analytics — Diamond Vault" },
-      { property: "og:description", content: "Charts of your baseball card collection value over time." },
+      { property: "og:description", content: "Charts of your sports card collection value over time." },
     ],
   }),
   loader: ({ context }) =>

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/home")({
       { title: "Dashboard — Diamond Vault" },
       { name: "description", content: "Your collection value, top holdings and recent additions." },
       { property: "og:title", content: "Dashboard — Diamond Vault" },
-      { property: "og:description", content: "Your baseball card collection at a glance." },
+      { property: "og:description", content: "Your sports card collection at a glance." },
     ],
   }),
   loader: ({ context }) =>

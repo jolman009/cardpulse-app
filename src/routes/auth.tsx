@@ -8,9 +8,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Diamond Vault" },
-      { name: "description", content: "Sign in to your Diamond Vault baseball card collection." },
+      { name: "description", content: "Sign in to your Diamond Vault sports card collection." },
       { property: "og:title", content: "Sign in — Diamond Vault" },
-      { property: "og:description", content: "Access your baseball card vault." },
+      { property: "og:description", content: "Access your sports card vault." },
     ],
   }),
   component: AuthPage,
