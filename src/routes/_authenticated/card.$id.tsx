@@ -8,6 +8,9 @@ import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { CardForm, type CardDraft } from "@/components/card-form";
 import { estimateValue } from "@/lib/ai.functions";
 import { cardQuery, cardTitle, usd, useSignedUrl, valuationsQuery, VERIFICATION_LABEL } from "@/lib/cards";
+import { ebayAskingPrice } from "@/lib/ebay.functions";
+
+const SOURCE_LABEL: Record<string, string> = { ai_estimate: "AI estimate", ebay_asking: "eBay asking price", user: "Your value" };
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/card/$id")({
@@ -40,6 +43,7 @@ function Detail() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const estimate = useServerFn(estimateValue);
+  const ebay = useServerFn(ebayAskingPrice);
   const { data: card } = useSuspenseQuery(cardQuery(id));
   const { data: vals } = useSuspenseQuery(valuationsQuery(id));
   const { data: frontUrl } = useSignedUrl(card?.front_path);
@@ -74,6 +78,25 @@ function Detail() {
       toast.success("Estimate updated");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Estimate failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function checkEbay() {
+    if (!card) return;
+    setBusy(true);
+    try {
+      const { player, year, manufacturer, set_name, card_number, grading_company, grade } = card;
+      const r = await ebay({ data: { player, year, manufacturer, set_name, card_number, grading_company, grade } });
+      if (r.median == null) throw new Error("No matching eBay listings found");
+      const note = `eBay asking price (not sold): median of ${r.count} active listings, range ${usd(r.low)}–${usd(r.high)}.`;
+      await supabase.from("cards").update({ estimated_value: r.median, value_note: note }).eq("id", card.id);
+      await supabase.from("valuations").insert({ card_id: card.id, value: r.median, source: "ebay_asking" });
+      await qc.invalidateQueries();
+      toast.success(`eBay median asking price: ${usd(r.median)}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "eBay lookup failed");
     } finally {
       setBusy(false);
     }
@@ -128,7 +151,7 @@ function Detail() {
         <Panel>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
             <div>
-              <div className="label-mono">Current · AI estimate</div>
+              <div className="label-mono">Current · {SOURCE_LABEL[vals[vals.length - 1]?.source ?? "ai_estimate"] ?? "Estimate"}</div>
               <div className="mt-1 text-[32px] font-bold leading-none">{usd(value)}</div>
             </div>
             {change != null && (
@@ -174,9 +197,14 @@ function Detail() {
               Paid {usd(paid)} · <span className={value - paid >= 0 ? "text-primary" : "text-loss"}>{value - paid >= 0 ? "+" : ""}{usd(value - paid)}</span>
             </p>
           )}
-          <button disabled={busy} onClick={refresh} className="mt-3 h-10 w-full rounded-[8px] border border-primary/50 font-mono text-[11px] uppercase tracking-wider text-primary disabled:opacity-40">
-            {busy ? "Estimating…" : "Refresh AI estimate"}
-          </button>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button disabled={busy} onClick={checkEbay} className="h-10 rounded-[8px] bg-primary font-mono text-[11px] uppercase tracking-wider text-primary-foreground disabled:opacity-40">
+              {busy ? "Working…" : "Check eBay prices"}
+            </button>
+            <button disabled={busy} onClick={refresh} className="h-10 rounded-[8px] border border-primary/50 font-mono text-[11px] uppercase tracking-wider text-primary disabled:opacity-40">
+              {busy ? "Working…" : "AI estimate"}
+            </button>
+          </div>
         </Panel>
 
         {editing ? (
