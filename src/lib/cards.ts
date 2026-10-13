@@ -108,3 +108,5 @@ export const usd = (n: number | null | undefined, compact = false) =>
 
 export const cardTitle = (c: Pick<Card, "year" | "manufacturer" | "set_name">) =>
   [c.year, c.set_name || c.manufacturer].filter(Boolean).join(" ") || "Unknown set";
+
+export const SPORTS = ["Baseball", "Basketball", "Football", "Hockey", "Soccer", "Other"] as const;

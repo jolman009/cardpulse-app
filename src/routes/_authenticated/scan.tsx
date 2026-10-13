@@ -14,9 +14,9 @@ export const Route = createFileRoute("/_authenticated/scan")({
   head: () => ({
     meta: [
       { title: "Scan a card — Diamond Vault" },
-      { name: "description", content: "Photograph a baseball card to identify and add it to your vault." },
+      { name: "description", content: "Photograph a sports card to identify and add it to your vault." },
       { property: "og:title", content: "Scan a card — Diamond Vault" },
-      { property: "og:description", content: "Camera-based baseball card identification." },
+      { property: "og:description", content: "Camera-based sports card identification." },
     ],
   }),
   component: Scan,

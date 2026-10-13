@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/responses";
 const MODEL = "openai/gpt-6-astra";
 
-const FIELDS = `{"player":string,"team":string|null,"year":number|null,"manufacturer":string|null,"set_name":string|null,"card_number":string|null,"condition":string|null,"grading_company":string|null,"grade":string|null,"cert_number":string|null,"estimated_value":number|null,"value_note":string,"confidence":number}`;
+const FIELDS = `{"player":string,"team":string|null,"year":number|null,"manufacturer":string|null,"set_name":string|null,"card_number":string|null,"condition":string|null,"grading_company":string|null,"grade":string|null,"cert_number":string|null,"category":"Baseball"|"Basketball"|"Football"|"Hockey"|"Soccer"|"Other"|null,"estimated_value":number|null,"value_note":string,"confidence":number}`;
 
 async function callGateway(content: unknown[]): Promise<string> {
   const key = process.env["LOVABLE_API_KEY"];
@@ -60,7 +60,7 @@ async function callGateway(content: unknown[]): Promise<string> {
 export type Identified = {
   player: string | null; team: string | null; year: number | null; manufacturer: string | null;
   set_name: string | null; card_number: string | null; condition: string | null;
-  grading_company: string | null; grade: string | null; cert_number: string | null;
+  grading_company: string | null; grade: string | null; cert_number: string | null; category: string | null;
   estimated_value: number | null; value_note: string | null; confidence: number | null;
 };
 
@@ -79,7 +79,7 @@ export const identifyCard = createServerFn({ method: "POST" })
     const content: unknown[] = [
       {
         type: "input_text",
-        text: `You are an expert baseball card identifier. Read all printed text on these card photos (front${data.back ? " and back" : ""}). Identify the card. If it is in a grading slab, read the grading company, grade and certificate number from the label. Estimate a rough current market value in USD for this exact card and condition based on your general knowledge (clearly an estimate). Reply with ONLY JSON matching: ${FIELDS}. value_note: one short sentence on what the estimate assumes. confidence: 0-1. Use null when unknown; never invent.`,
+        text: `You are an expert sports card identifier (baseball, basketball, football, hockey, soccer, other). Read all printed text on these card photos (front${data.back ? " and back" : ""}). Identify the card and its sport (category). If it is in a grading slab, read the grading company, grade and certificate number from the label. Estimate a rough current market value in USD for this exact card and condition based on your general knowledge (clearly an estimate). Reply with ONLY JSON matching: ${FIELDS}. value_note: one short sentence on what the estimate assumes. confidence: 0-1. Use null when unknown; never invent.`,
       },
       { type: "input_image", image_url: data.front },
     ];
@@ -94,7 +94,7 @@ export const estimateValue = createServerFn({ method: "POST" })
     const text = await callGateway([
       {
         type: "input_text",
-        text: `Estimate a rough current market value in USD for this baseball card based on general knowledge. Card: ${JSON.stringify(data)}. Reply ONLY JSON: {"estimated_value":number|null,"value_note":string}. value_note: one short sentence on assumptions.`,
+        text: `Estimate a rough current market value in USD for this sports card based on general knowledge. Card: ${JSON.stringify(data)}. Reply ONLY JSON: {"estimated_value":number|null,"value_note":string}. value_note: one short sentence on assumptions.`,
       },
     ]);
     return parseJson(text) as { estimated_value: number | null; value_note: string };

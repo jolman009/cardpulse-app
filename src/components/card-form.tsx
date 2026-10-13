@@ -1,5 +1,5 @@
 import type { CardInsert, Verification } from "@/lib/cards";
-import { VERIFICATION_LABEL } from "@/lib/cards";
+import { SPORTS, VERIFICATION_LABEL } from "@/lib/cards";
 
 export type CardDraft = Omit<CardInsert, "user_id">;
 
@@ -14,7 +14,6 @@ const TEXT_FIELDS: [keyof CardDraft, string, string?][] = [
   ["grading_company", "Grader"],
   ["grade", "Grade"],
   ["cert_number", "Cert #"],
-  ["category", "Category"],
   ["purchase_price", "Paid (USD)", "number"],
   ["estimated_value", "Est. value (USD)", "number"],
 ];
@@ -38,6 +37,17 @@ export function CardForm({ value, onChange }: { value: CardDraft; onChange: (v: 
           />
         </label>
       ))}
+      <label className="grid grid-cols-[110px_minmax(0,1fr)] items-center border-t border-border px-3">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Sport</span>
+        <select
+          value={value.category ?? ""}
+          onChange={(e) => onChange({ ...value, category: e.target.value || null })}
+          className="h-11 bg-transparent text-right text-sm outline-none"
+        >
+          <option value="" className="bg-background">—</option>
+          {SPORTS.map((v) => <option key={v} value={v} className="bg-background">{v}</option>)}
+        </select>
+      </label>
       <label className="grid grid-cols-[110px_minmax(0,1fr)] items-center border-t border-border px-3">
         <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Status</span>
         <select

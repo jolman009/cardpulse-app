@@ -5,10 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Diamond Vault — Scan & value your baseball cards" },
-      { name: "description", content: "Point your camera at a baseball card to identify it, log it and track its estimated value." },
-      { property: "og:title", content: "Diamond Vault — Scan & value your baseball cards" },
-      { property: "og:description", content: "Identify, catalog and track your baseball card collection from your phone." },
+      { title: "Diamond Vault — Scan & value your sports cards" },
+      { name: "description", content: "Point your camera at a sports card to identify it, log it and track its estimated value." },
+      { property: "og:title", content: "Diamond Vault — Scan & value your sports cards" },
+      { property: "og:description", content: "Identify, catalog and track your sports card collection from your phone." },
     ],
   }),
   component: Landing,
@@ -30,7 +30,7 @@ function Landing() {
           <span className="label-mono">Diamond Vault // live</span>
         </div>
         <div className="mt-auto animate-rise">
-          <p className="label-mono">Baseball card intelligence</p>
+          <p className="label-mono">Sports card intelligence</p>
           <h1 className="mt-3 text-[44px] font-bold leading-[0.95] tracking-tight">
             Scan it.<br />Log it.<br /><span className="text-primary">Know its worth.</span>
           </h1>

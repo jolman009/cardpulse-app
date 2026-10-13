@@ -2,15 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { AppShell, TopBar } from "@/components/app-shell";
-import { cardsQuery, cardTitle, usd, useSignedUrl, type Card } from "@/lib/cards";
+import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, type Card } from "@/lib/cards";
 
 export const Route = createFileRoute("/_authenticated/vault")({
   head: () => ({
     meta: [
       { title: "Vault — Diamond Vault" },
-      { name: "description", content: "Search, filter and sort your baseball card inventory." },
+      { name: "description", content: "Search, filter and sort your sports card inventory." },
       { property: "og:title", content: "Vault — Diamond Vault" },
-      { property: "og:description", content: "Your full baseball card inventory." },
+      { property: "og:description", content: "Your full sports card inventory." },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(cardsQuery),
@@ -24,6 +24,7 @@ function Vault() {
   const { data: cards } = useSuspenseQuery(cardsQuery);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [sport, setSport] = useState<string>("All");
   const [sort, setSort] = useState<keyof typeof SORTS>("value");
 
   const list = useMemo(() => {
@@ -32,6 +33,7 @@ function Vault() {
       .filter((c) =>
         !s || [c.player, c.team, c.set_name, c.manufacturer, c.year, c.card_number, c.category].some((v) => String(v ?? "").toLowerCase().includes(s)),
       )
+      .filter((c) => sport === "All" || (c.category ?? "Other") === sport)
       .filter((c) =>
         filter === "All" ? true : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : c.verification === "unverified",
       )
@@ -44,7 +46,7 @@ function Vault() {
               ? a.player.localeCompare(b.player)
               : b.created_at.localeCompare(a.created_at),
       );
-  }, [cards, q, filter, sort]);
+  }, [cards, q, filter, sport, sort]);
 
   return (
     <AppShell header={<TopBar left="Vault // inventory" right={`${list.length}/${cards.length}`} />}>
@@ -70,6 +72,17 @@ function Vault() {
               key={f}
               onClick={() => setFilter(f)}
               className={`shrink-0 rounded-full border px-3 py-1.5 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto font-mono text-[11px] uppercase">
+          {["All", ...SPORTS].map((f) => (
+            <button
+              key={f}
+              onClick={() => setSport(f)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 ${sport === f ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
             >
               {f}
             </button>
