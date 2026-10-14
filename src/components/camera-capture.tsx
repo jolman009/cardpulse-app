@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cameraCrop } from "@/lib/photo-crop";
 
@@ -76,7 +77,8 @@ export function CameraCapture({
     onCapture(c.toDataURL("image/jpeg", 0.92));
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`Capture card ${side}`} className="fixed inset-0 z-50 flex h-dvh flex-col bg-background">
       <div className="flex shrink-0 items-center justify-between px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] font-mono text-[11px] uppercase text-primary">
         <span>Capture // {side}</span>
@@ -107,6 +109,6 @@ export function CameraCapture({
         />
         <span />
       </div>
-    </div>
+    </div>, document.body
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Cropper from "react-easy-crop";
 import { RotateCw, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,8 @@ export function PhotoCropper({ src, onSave, onClose }: { src: string; onSave: (p
     finally { setBusy(false); }
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-label="Crop card photo" className="fixed inset-0 z-50 flex h-dvh flex-col bg-background">
       <div className="flex shrink-0 items-center justify-between px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <h2 className="font-mono text-xs uppercase text-primary">Crop card photo</h2>
@@ -40,6 +42,6 @@ export function PhotoCropper({ src, onSave, onClose }: { src: string; onSave: (p
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button className="h-12 w-full" disabled={!area || busy} onClick={save}><Check />{busy ? "Saving…" : "Use cropped photo"}</Button>
       </div>
-    </div>
+    </div>, document.body
   );
 }
