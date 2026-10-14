@@ -1,8 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { Crop } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { PhotoCropper } from "@/components/photo-cropper";
+import { supabase } from "@/integrations/supabase/client";
 import { useMemo, useState } from "react";
 import { AppShell, TopBar } from "@/components/app-shell";
-import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, type Card } from "@/lib/cards";
+import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Card } from "@/lib/cards";
 
 export const Route = createFileRoute("/_authenticated/vault")({
   head: () => ({
@@ -104,10 +109,24 @@ function Vault() {
 
 function Tile({ c }: { c: Card }) {
   const { data: url } = useSignedUrl(c.front_path);
+  const { user } = useRouteContext({ from: "/_authenticated" });
+  const qc = useQueryClient();
+  const [cropping, setCropping] = useState(false);
+  async function saveCrop(photo: string) {
+    const front_path = await uploadPhoto(user.id, photo, "front");
+    const { error } = await supabase.from("cards").update({ front_path }).eq("id", c.id);
+    if (error) throw error;
+    await qc.invalidateQueries({ queryKey: ["cards"] });
+    setCropping(false);
+    toast.success("Card photo cropped");
+  }
   return (
-    <Link to="/card/$id" params={{ id: c.id }} className="rounded-[10px] border border-border bg-surface p-2">
+    <div className="relative min-w-0">
+      {cropping && url && <PhotoCropper src={url} onClose={() => setCropping(false)} onSave={saveCrop} />}
+      {url && <Button variant="secondary" size="icon" title="Crop card photo" aria-label={`Crop ${c.player} photo`} className="absolute right-3 top-3 z-10" onClick={() => setCropping(true)}><Crop /></Button>}
+    <Link to="/card/$id" params={{ id: c.id }} className="block rounded-[10px] border border-border bg-surface p-2">
       <div className="relative aspect-[5/7] overflow-hidden rounded-[6px] bg-surface2">
-        {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-cover" /> : (
+        {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-contain" /> : (
           <span className="absolute inset-0 grid place-items-center font-mono text-[10px] text-muted-foreground">{c.year ?? "—"}</span>
         )}
       </div>
@@ -118,5 +137,6 @@ function Tile({ c }: { c: Card }) {
         <span className="text-muted-foreground">{c.grade ? `${c.grading_company ?? ""} ${c.grade}` : "Raw"}</span>
       </div>
     </Link>
+    </div>
   );
 }

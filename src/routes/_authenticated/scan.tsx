@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { CameraCapture } from "@/components/camera-capture";
+import { PhotoCropper } from "@/components/photo-cropper";
 import { CardForm, type CardDraft } from "@/components/card-form";
 import { identifyCard } from "@/lib/ai.functions";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
@@ -35,13 +36,14 @@ function Scan() {
   const [confidence, setConfidence] = useState<number | null>(null);
   const [busy, setBusy] = useState<"id" | "save" | null>(null);
   const [cam, setCam] = useState<"front" | "back" | null>(null);
+  const [crop, setCrop] = useState<{ src: string; side: "front" | "back" } | null>(null);
   const frontRef = useRef<HTMLInputElement>(null);
   const backRef = useRef<HTMLInputElement>(null);
 
   async function pick(file: File | undefined, side: "front" | "back") {
     if (!file) return;
     const url = await fileToDataUrl(file);
-    side === "front" ? setFront(url) : setBack(url);
+    setCrop({ src: url, side });
   }
 
   async function runIdentify() {
@@ -110,14 +112,16 @@ function Scan() {
             );
           })}
         </div>
-        <input ref={frontRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target.files?.[0], "front")} />
-        <input ref={backRef} hidden type="file" accept="image/*" capture="environment" onChange={(e) => pick(e.target.files?.[0], "back")} />
+        <input ref={frontRef} hidden type="file" accept="image/*" onChange={(e) => { void pick(e.target.files?.[0], "front"); e.target.value = ""; }} />
+        <input ref={backRef} hidden type="file" accept="image/*" onChange={(e) => { void pick(e.target.files?.[0], "back"); e.target.value = ""; }} />
+
+        {crop && <PhotoCropper src={crop.src} onClose={() => setCrop(null)} onSave={(url) => { crop.side === "front" ? setFront(url) : setBack(url); setCrop(null); }} />}
 
         {cam && (
           <CameraCapture
             side={cam}
             onClose={() => setCam(null)}
-            onCapture={(url) => { cam === "front" ? setFront(url) : setBack(url); setCam(null); }}
+            onCapture={(url) => { setCrop({ src: url, side: cam }); setCam(null); }}
             onFallback={() => { const r = cam === "front" ? frontRef : backRef; setCam(null); setTimeout(() => r.current?.click(), 0); }}
           />
         )}
