@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
@@ -89,6 +89,11 @@ function Scan() {
   return (
     <AppShell header={<TopBar left="Scan // capture" right={draft ? "review" : "step 1/2"} />}>
       <div className="space-y-4 px-4 pt-5 animate-rise">
+        {!draft && (
+          <Link to="/batch" className="block rounded-[10px] border border-primary/40 bg-surface px-4 py-3 text-sm">
+            <span className="font-semibold">Mail day?</span> <span className="text-muted-foreground">Batch-scan a whole stack →</span>
+          </Link>
+        )}
         <div className="grid grid-cols-2 gap-3">
           {(["front", "back"] as const).map((side) => {
             const img = side === "front" ? front : back;
