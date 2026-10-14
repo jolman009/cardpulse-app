@@ -9,6 +9,8 @@ export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({
     meta: [
       { title: "Analytics — Diamond Vault" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Explore your collection's value, trends and breakdowns over time." },
       { property: "og:title", content: "Analytics — Diamond Vault" },
       { property: "og:description", content: "Charts of your sports card collection value over time." },

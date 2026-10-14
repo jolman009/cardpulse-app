@@ -17,6 +17,8 @@ export const Route = createFileRoute("/_authenticated/card/$id")({
   head: () => ({
     meta: [
       { title: "Card detail — Diamond Vault" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Card details, verification status and estimated value history." },
       { property: "og:title", content: "Card detail — Diamond Vault" },
       { property: "og:description", content: "Sports card details and value history." },

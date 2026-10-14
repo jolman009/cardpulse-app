@@ -8,6 +8,8 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Diamond Vault" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Sign in to your Diamond Vault sports card collection." },
       { property: "og:title", content: "Sign in — Diamond Vault" },
       { property: "og:description", content: "Access your sports card vault." },

@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Button } from "@/components/ui/button";
+import { cameraCrop } from "@/lib/photo-crop";
 
 export function CameraCapture({
   side,
@@ -12,6 +15,7 @@ export function CameraCapture({
   onFallback: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const guideRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -37,7 +41,7 @@ export function CameraCapture({
         if (v) {
           v.srcObject = stream;
           await v.play().catch(() => {});
-          setReady(true);
+          setReady(v.readyState >= 2);
         }
       } catch (e) {
         const name = e instanceof Error ? e.name : "";
@@ -57,27 +61,34 @@ export function CameraCapture({
 
   function snap() {
     const v = videoRef.current;
-    if (!v || !v.videoWidth) return;
+    const guide = guideRef.current;
+    if (!v || !v.videoWidth || !guide) return;
+    const viewRect = v.getBoundingClientRect();
+    const guideRect = guide.getBoundingClientRect();
+    const area = cameraCrop(v.videoWidth, v.videoHeight, viewRect, guideRect);
     const max = 1280;
-    const scale = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+    const scale = Math.min(1, max / Math.max(area.width, area.height));
     const c = document.createElement("canvas");
-    c.width = Math.round(v.videoWidth * scale);
-    c.height = Math.round(v.videoHeight * scale);
-    c.getContext("2d")!.drawImage(v, 0, 0, c.width, c.height);
-    onCapture(c.toDataURL("image/jpeg", 0.85));
+    c.width = Math.round(area.width * scale);
+    c.height = Math.round(area.height * scale);
+    const context = c.getContext("2d");
+    if (!context) { setError("Couldn't capture this photo. Upload a photo instead."); return; }
+    context.drawImage(v, area.x, area.y, area.width, area.height, 0, 0, c.width, c.height);
+    onCapture(c.toDataURL("image/jpeg", 0.92));
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-background">
-      <div className="flex items-center justify-between px-4 py-3 font-mono text-[11px] uppercase tracking-[0.15em] text-primary">
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={`Capture card ${side}`} className="fixed inset-0 z-50 flex h-dvh flex-col bg-background">
+      <div className="flex shrink-0 items-center justify-between px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] font-mono text-[11px] uppercase text-primary">
         <span>Capture // {side}</span>
-        <button onClick={onClose} className="text-muted-foreground">Cancel</button>
+        <Button variant="ghost" onClick={onClose} className="text-muted-foreground">Cancel</Button>
       </div>
-      <div className="relative flex-1 overflow-hidden">
-        <video ref={videoRef} playsInline muted className="absolute inset-0 size-full object-cover" />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <video ref={videoRef} playsInline muted onLoadedData={() => setReady(true)} className="absolute inset-0 size-full object-cover" />
         {ready && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <div className="aspect-[5/7] h-[70%] rounded-[10px] border-2 border-primary/70" />
+            <div ref={guideRef} className="aspect-[5/7] w-[min(92vw,calc((100dvh-160px)*5/7))] max-h-[94%] rounded-lg border-2 border-primary" />
           </div>
         )}
         {error && (
@@ -86,11 +97,11 @@ export function CameraCapture({
           </div>
         )}
       </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-6 py-5">
-        <button onClick={onFallback} className="justify-self-start text-xs font-semibold text-muted-foreground">
+      <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Button variant="ghost" onClick={onFallback} className="justify-self-start px-2 text-xs font-semibold text-muted-foreground">
           Upload photo
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={snap}
           disabled={!ready}
           aria-label="Take photo"
@@ -98,6 +109,6 @@ export function CameraCapture({
         />
         <span />
       </div>
-    </div>
+    </div>, document.body
   );
 }

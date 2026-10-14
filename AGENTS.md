@@ -14,3 +14,5 @@
 - Value history is append-only rows in `valuations`; charts derive from them — no external pricing feed yet, so all values are labeled AI estimates.
 - "Authenticated" verification is never user-selectable — only a trusted third-party source may set it.
 - Signed-in screens live under `src/routes/_authenticated/` and share `AppShell` (bottom tab bar).
+- Camera capture maps its visible guide through object-cover coordinates; a shared browser photo cropper handles scan review and existing Vault photos so saved images match the card boundary.
+- Full-screen camera and crop dialogs portal to document.body to avoid transformed page containers clipping or covering their controls.

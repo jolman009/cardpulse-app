@@ -1,4 +1,7 @@
 # Roadmap
 - [x] eBay asking-price lookup on card page
-- [ ] Add eBay keys (blocked: eBay developer approval, ~1 day)
+- [x] Add eBay keys and verify access after exemption
 - [ ] Switch to sold prices (blocked: eBay Marketplace Insights approval)
+
+- [x] Crop card photos for captures, uploads and existing Vault images
+- [x] Enlarge mobile camera frame and verify front/back capture with simulated camera
