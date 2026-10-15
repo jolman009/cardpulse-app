@@ -175,3 +175,32 @@ function Tile({ c }: { c: Card }) {
     </div>
   );
 }
+
+function Row({ c }: { c: Card }) {
+  const { data: url } = useSignedUrl(c.front_path);
+  return (
+    <Link to="/card/$id" params={{ id: c.id }} className="flex items-center gap-3 rounded-[10px] border border-border bg-surface p-2">
+      <div className="h-[66px] w-[47px] shrink-0 overflow-hidden rounded-[6px] bg-surface2">
+        {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-contain" /> : (
+          <span className="grid size-full place-items-center font-mono text-[10px] text-muted-foreground">{c.year ?? "—"}</span>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-semibold">{c.player || "Unknown"}</div>
+        <div className="truncate text-[11px] text-muted-foreground">{cardTitle(c)}</div>
+        <div className="mt-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+          <span>{c.category ?? "Other"}</span>
+          <span className="text-border">|</span>
+          <span>{c.grade ? `${c.grading_company ?? ""} ${c.grade}` : "Raw"}</span>
+          {c.verification === "graded" && <span className="text-primary">✓</span>}
+        </div>
+      </div>
+      <div className="shrink-0 text-right font-mono text-[10px]">
+        <div className="text-[12px] text-primary">{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</div>
+        {c.purchase_price != null && (
+          <div className="mt-0.5 text-muted-foreground">cost {usd(Number(c.purchase_price), true)}</div>
+        )}
+      </div>
+    </Link>
+  );
+}
