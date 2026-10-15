@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop } from "lucide-react";
+import { Crop, LayoutGrid, List } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell, TopBar } from "@/components/app-shell";
 import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Card } from "@/lib/cards";
 
@@ -33,6 +33,15 @@ function Vault() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [sport, setSport] = useState<string>("All");
   const [sort, setSort] = useState<keyof typeof SORTS>("value");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  useEffect(() => {
+    const saved = window.localStorage.getItem("dv-vault-view");
+    if (saved === "grid" || saved === "list") setView(saved);
+  }, []);
+  const changeView = (v: "grid" | "list") => {
+    setView(v);
+    window.localStorage.setItem("dv-vault-view", v);
+  };
 
   const list = useMemo(() => {
     const s = q.toLowerCase();
@@ -65,13 +74,33 @@ function Vault() {
             placeholder="Search player, team, set…"
             className="h-11 rounded-[10px] border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
           />
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
-            className="h-11 rounded-[10px] border border-border bg-surface px-2 font-mono text-[11px] uppercase outline-none"
-          >
-            {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k} className="bg-background">{v}</option>)}
-          </select>
+          <div className="flex gap-2">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
+              className="h-11 rounded-[10px] border border-border bg-surface px-2 font-mono text-[11px] uppercase outline-none"
+            >
+              {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k} className="bg-background">{v}</option>)}
+            </select>
+            <div className="flex h-11 items-center rounded-[10px] border border-border bg-surface" role="group" aria-label="Inventory view">
+              <button
+                onClick={() => changeView("grid")}
+                aria-label="Grid view"
+                aria-pressed={view === "grid"}
+                className={`grid size-9 place-items-center rounded-[8px] ${view === "grid" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
+                <LayoutGrid className="size-4" />
+              </button>
+              <button
+                onClick={() => changeView("list")}
+                aria-label="List view"
+                aria-pressed={view === "list"}
+                className={`grid size-9 place-items-center rounded-[8px] ${view === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
+                <List className="size-4" />
+              </button>
+            </div>
+          </div>
         </div>
         <div className="flex gap-2 overflow-x-auto font-mono text-[11px] uppercase">
           {FILTERS.map((f) => (
@@ -99,6 +128,10 @@ function Vault() {
           <p className="py-10 text-center font-mono text-xs text-muted-foreground">
             {cards.length ? "No cards match." : "Your vault is empty."}
           </p>
+        ) : view === "list" ? (
+          <div className="space-y-2 pb-4">
+            {list.map((c) => <Row key={c.id} c={c} />)}
+          </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 pb-4">
             {list.map((c) => <Tile key={c.id} c={c} />)}
@@ -140,5 +173,34 @@ function Tile({ c }: { c: Card }) {
       </div>
     </Link>
     </div>
+  );
+}
+
+function Row({ c }: { c: Card }) {
+  const { data: url } = useSignedUrl(c.front_path);
+  return (
+    <Link to="/card/$id" params={{ id: c.id }} className="flex items-center gap-3 rounded-[10px] border border-border bg-surface p-2">
+      <div className="h-[66px] w-[47px] shrink-0 overflow-hidden rounded-[6px] bg-surface2">
+        {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-contain" /> : (
+          <span className="grid size-full place-items-center font-mono text-[10px] text-muted-foreground">{c.year ?? "—"}</span>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-semibold">{c.player || "Unknown"}</div>
+        <div className="truncate text-[11px] text-muted-foreground">{cardTitle(c)}</div>
+        <div className="mt-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+          <span>{c.category ?? "Other"}</span>
+          <span className="text-border">|</span>
+          <span>{c.grade ? `${c.grading_company ?? ""} ${c.grade}` : "Raw"}</span>
+          {c.verification === "graded" && <span className="text-primary">✓</span>}
+        </div>
+      </div>
+      <div className="shrink-0 text-right font-mono text-[10px]">
+        <div className="text-[12px] text-primary">{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</div>
+        {c.purchase_price != null && (
+          <div className="mt-0.5 text-muted-foreground">cost {usd(Number(c.purchase_price), true)}</div>
+        )}
+      </div>
+    </Link>
   );
 }
