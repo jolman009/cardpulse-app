@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop } from "lucide-react";
+import { Crop, LayoutGrid, List } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
@@ -33,6 +33,15 @@ function Vault() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [sport, setSport] = useState<string>("All");
   const [sort, setSort] = useState<keyof typeof SORTS>("value");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  useEffect(() => {
+    const saved = window.localStorage.getItem("dv-vault-view");
+    if (saved === "grid" || saved === "list") setView(saved);
+  }, []);
+  const changeView = (v: "grid" | "list") => {
+    setView(v);
+    window.localStorage.setItem("dv-vault-view", v);
+  };
 
   const list = useMemo(() => {
     const s = q.toLowerCase();
