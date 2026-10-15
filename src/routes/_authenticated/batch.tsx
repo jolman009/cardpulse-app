@@ -30,7 +30,7 @@ type Item = {
   back: string | null;
   status: "queued" | "reading" | "done" | "error";
   result?: Identified;
-  error?: string;
+  error?: string | undefined;
 };
 
 function Batch() {
