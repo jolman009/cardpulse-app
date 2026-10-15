@@ -128,6 +128,10 @@ function Vault() {
           <p className="py-10 text-center font-mono text-xs text-muted-foreground">
             {cards.length ? "No cards match." : "Your vault is empty."}
           </p>
+        ) : view === "list" ? (
+          <div className="space-y-2 pb-4">
+            {list.map((c) => <Row key={c.id} c={c} />)}
+          </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 pb-4">
             {list.map((c) => <Tile key={c.id} c={c} />)}
