@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell, TopBar } from "@/components/app-shell";
 import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Card } from "@/lib/cards";
 
@@ -74,13 +74,33 @@ function Vault() {
             placeholder="Search player, team, set…"
             className="h-11 rounded-[10px] border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
           />
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
-            className="h-11 rounded-[10px] border border-border bg-surface px-2 font-mono text-[11px] uppercase outline-none"
-          >
-            {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k} className="bg-background">{v}</option>)}
-          </select>
+          <div className="flex gap-2">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
+              className="h-11 rounded-[10px] border border-border bg-surface px-2 font-mono text-[11px] uppercase outline-none"
+            >
+              {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k} className="bg-background">{v}</option>)}
+            </select>
+            <div className="flex h-11 items-center rounded-[10px] border border-border bg-surface" role="group" aria-label="Inventory view">
+              <button
+                onClick={() => changeView("grid")}
+                aria-label="Grid view"
+                aria-pressed={view === "grid"}
+                className={`grid size-9 place-items-center rounded-[8px] ${view === "grid" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
+                <LayoutGrid className="size-4" />
+              </button>
+              <button
+                onClick={() => changeView("list")}
+                aria-label="List view"
+                aria-pressed={view === "list"}
+                className={`grid size-9 place-items-center rounded-[8px] ${view === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
+                <List className="size-4" />
+              </button>
+            </div>
+          </div>
         </div>
         <div className="flex gap-2 overflow-x-auto font-mono text-[11px] uppercase">
           {FILTERS.map((f) => (
