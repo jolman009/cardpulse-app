@@ -9,6 +9,7 @@ import { CardForm, type CardDraft } from "@/components/card-form";
 import { estimateValue } from "@/lib/ai.functions";
 import { cardQuery, cardTitle, usd, useSignedUrl, valuationsQuery, VERIFICATION_LABEL } from "@/lib/cards";
 import { ebayAskingPrice } from "@/lib/ebay.functions";
+import { ShareSlab } from "@/components/share-slab";
 
 const SOURCE_LABEL: Record<string, string> = { ai_estimate: "AI estimate", ebay_asking: "eBay asking price", user: "Your value" };
 import { supabase } from "@/integrations/supabase/client";
@@ -53,6 +54,7 @@ function Detail() {
   const [range, setRange] = useState<keyof typeof RANGES>("All");
   const [editing, setEditing] = useState<CardDraft | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const points = useMemo(() => {
     const cutoff = Date.now() - RANGES[range] * 864e5;
@@ -207,6 +209,10 @@ function Detail() {
               {busy ? "Working…" : "AI estimate"}
             </button>
           </div>
+          <button onClick={() => setSharing(true)} className="mt-2 h-10 w-full rounded-[8px] border border-border font-mono text-[11px] uppercase tracking-wider">
+            Share showcase slab
+          </button>
+          {sharing && <ShareSlab card={card} photoUrl={frontUrl} onClose={() => setSharing(false)} />}
         </Panel>
 
         {editing ? (
