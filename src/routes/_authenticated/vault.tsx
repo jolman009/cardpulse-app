@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop, LayoutGrid, List } from "lucide-react";
+import { Crop, Download, LayoutGrid, List } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell, TopBar } from "@/components/app-shell";
 import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Card } from "@/lib/cards";
+import { cardsToCsv } from "@/lib/csv";
+import { deliverFile } from "@/lib/download";
 
 export const Route = createFileRoute("/_authenticated/vault")({
   head: () => ({
