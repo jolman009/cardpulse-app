@@ -10,6 +10,7 @@ import { estimateValue } from "@/lib/ai.functions";
 import { cardQuery, cardTitle, usd, useSignedUrl, valuationsQuery, VERIFICATION_LABEL } from "@/lib/cards";
 import { ebayAskingPrice } from "@/lib/ebay.functions";
 import { ShareSlab } from "@/components/share-slab";
+import { Share2 } from "lucide-react";
 
 const SOURCE_LABEL: Record<string, string> = { ai_estimate: "AI estimate", ebay_asking: "eBay asking price", user: "Your value" };
 import { supabase } from "@/integrations/supabase/client";
@@ -130,7 +131,25 @@ function Detail() {
   }
 
   return (
-    <AppShell header={<TopBar left={<Link to="/vault">← Vault // detail</Link>} right={VERIFICATION_LABEL[card.verification]} />}>
+    <AppShell
+      header={
+        <TopBar
+          left={<Link to="/vault">← Vault // detail</Link>}
+          right={
+            <span className="flex items-center gap-2">
+              <span className="truncate">{VERIFICATION_LABEL[card.verification]}</span>
+              <button
+                onClick={() => setSharing(true)}
+                aria-label="Share showcase slab"
+                className="flex shrink-0 items-center gap-1.5 rounded-full border border-primary/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-primary"
+              >
+                <Share2 className="size-3" /> Share
+              </button>
+            </span>
+          }
+        />
+      }
+    >
       <div className="space-y-4 px-4 pt-5 pb-4 animate-rise">
         <div>
           <p className="label-mono">{cardTitle(card)}{card.card_number ? ` · #${card.card_number}` : ""}</p>
