@@ -44,6 +44,15 @@ function Vault() {
     setView(v);
     window.localStorage.setItem("dv-vault-view", v);
   };
+  const exportCsv = () => {
+    if (!list.length) {
+      toast.error("Nothing to export yet.");
+      return;
+    }
+    const blob = new Blob([cardsToCsv(list)], { type: "text/csv;charset=utf-8" });
+    void deliverFile(blob, `diamond-vault-${new Date().toISOString().slice(0, 10)}.csv`);
+    toast.success(`Exported ${list.length} card${list.length === 1 ? "" : "s"}`);
+  };
 
   const list = useMemo(() => {
     const s = q.toLowerCase();
@@ -126,6 +135,9 @@ function Vault() {
             </button>
           ))}
         </div>
+        <Button variant="secondary" size="sm" onClick={exportCsv} className="w-full">
+          <Download /> Export CSV ({list.length})
+        </Button>
         {list.length === 0 ? (
           <p className="py-10 text-center font-mono text-xs text-muted-foreground">
             {cards.length ? "No cards match." : "Your vault is empty."}
