@@ -137,7 +137,8 @@ export function ShareSlab({ card, photoUrl, onClose }: { card: Card; photoUrl: s
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-background/95 p-4 backdrop-blur" role="dialog" aria-label="Share card">
+    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur" role="dialog" aria-label="Share card">
+      <div className="mx-auto flex h-full w-full max-w-[430px] flex-col p-4">
       <div className="flex items-center justify-between">
         <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Showcase slab</h2>
         <button onClick={onClose} className="font-mono text-xs uppercase text-primary">Close</button>
@@ -154,6 +155,7 @@ export function ShareSlab({ card, photoUrl, onClose }: { card: Card; photoUrl: s
         <button disabled={!blob} onClick={share} className="h-11 rounded-[8px] bg-primary font-mono text-[11px] uppercase tracking-wider text-primary-foreground disabled:opacity-40">Share</button>
         <button disabled={!blob} onClick={save} className="h-11 rounded-[8px] border border-primary/50 font-mono text-[11px] uppercase tracking-wider text-primary disabled:opacity-40">Save image</button>
         <button onClick={copyLink} className="h-11 rounded-[8px] border border-border font-mono text-[11px] uppercase tracking-wider">Copy link</button>
+      </div>
       </div>
     </div>,
     document.body,
