@@ -22,6 +22,14 @@ function rr(x: CanvasRenderingContext2D, a: number, b: number, w: number, h: num
   x.roundRect(a, b, w, h, r);
 }
 
+// Truncate a string so it never runs past the space available on its line.
+function fit(x: CanvasRenderingContext2D, s: string, max: number) {
+  if (x.measureText(s).width <= max) return s;
+  let t = s;
+  while (t.length > 1 && x.measureText(`${t}…`).width > max) t = t.slice(0, -1);
+  return `${t}…`;
+}
+
 async function drawSlab(card: Card, photo: string | null | undefined): Promise<Blob> {
   const W = 1080, H = 1350;
   const cv = document.createElement("canvas");
