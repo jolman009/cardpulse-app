@@ -6,3 +6,5 @@
 - [x] Crop card photos for captures, uploads and existing Vault images
 - [x] Enlarge mobile camera frame and verify front/back capture with simulated camera
 - [x] Showcase share slab (branded image: photo, grade badge, value, save/share/copy link)
+- [x] Share shortcut in card page top bar; share dialog fits the app column width
+- [ ] Publish so the share slab and eBay pricing reach the live site (needs user action)
