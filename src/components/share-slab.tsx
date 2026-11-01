@@ -50,7 +50,7 @@ async function drawSlab(card: Card, photo: string | null | undefined): Promise<B
   x.fillStyle = C.muted; x.font = `500 22px ${mono}`;
   x.fillText(`${card.year ?? ""} ${cardTitle(card)}`.trim().toUpperCase().slice(0, 40), sx + 56, sy + 72);
   x.fillStyle = C.text; x.font = `700 46px ${sans}`;
-  x.fillText((card.player_name || "Unknown player").slice(0, 22), sx + 56, sy + 128);
+  x.fillText((card.player || "Unknown player").slice(0, 22), sx + 56, sy + 128);
   x.fillStyle = C.muted; x.font = `500 20px ${mono}`;
   x.fillText([card.card_number ? `#${card.card_number}` : null, card.category].filter(Boolean).join("  ·  ").toUpperCase(), sx + 56, sy + 160);
 
@@ -106,8 +106,8 @@ export function ShareSlab({ card, photoUrl, onClose }: { card: Card; photoUrl: s
     return () => { if (url) URL.revokeObjectURL(url); };
   }, [card, photoUrl]);
 
-  const name = `${(card.player_name || "card").replace(/\W+/g, "-").toLowerCase()}-diamond-vault.png`;
-  const text = `My ${card.year ?? ""} ${card.player_name ?? "card"} on Diamond Vault`.replace(/\s+/g, " ");
+  const name = `${(card.player || "card").replace(/\W+/g, "-").toLowerCase()}-diamond-vault.png`;
+  const text = `My ${card.year ?? ""} ${card.player ?? "card"} on Diamond Vault`.replace(/\s+/g, " ");
 
   function save() {
     if (!preview) return;
