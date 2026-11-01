@@ -55,12 +55,14 @@ async function drawSlab(card: Card, photo: string | null | undefined): Promise<B
   // label
   rr(x, sx + 28, sy + 28, sw - 56, 150, 16); x.fillStyle = C.panel; x.fill();
   x.strokeStyle = C.mint; x.lineWidth = 2; x.stroke();
+  // cardTitle already starts with the year — don't prefix it again
+  const labelMax = sx + sw - 56 - 120 - 24 - (sx + 56);
   x.fillStyle = C.muted; x.font = `500 22px ${mono}`;
-  x.fillText(`${card.year ?? ""} ${cardTitle(card)}`.trim().toUpperCase().slice(0, 40), sx + 56, sy + 72);
+  x.fillText(fit(x, cardTitle(card).toUpperCase(), labelMax), sx + 56, sy + 72);
   x.fillStyle = C.text; x.font = `700 46px ${sans}`;
-  x.fillText((card.player || "Unknown player").slice(0, 22), sx + 56, sy + 128);
+  x.fillText(fit(x, card.player || "Unknown player", labelMax), sx + 56, sy + 128);
   x.fillStyle = C.muted; x.font = `500 20px ${mono}`;
-  x.fillText([card.card_number ? `#${card.card_number}` : null, card.category].filter(Boolean).join("  ·  ").toUpperCase(), sx + 56, sy + 160);
+  x.fillText(fit(x, [card.card_number ? `#${card.card_number}` : null, card.category].filter(Boolean).join("  ·  ").toUpperCase(), labelMax), sx + 56, sy + 160);
 
   // grade badge
   const graded = !!card.grade;
