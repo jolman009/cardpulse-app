@@ -5,3 +5,4 @@
 
 - [x] Crop card photos for captures, uploads and existing Vault images
 - [x] Enlarge mobile camera frame and verify front/back capture with simulated camera
+- [x] Showcase share slab (branded image: photo, grade badge, value, save/share/copy link)
