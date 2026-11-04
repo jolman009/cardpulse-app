@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop, Download, LayoutGrid, List } from "lucide-react";
+import { Crop, Download, LayoutGrid, List, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
@@ -10,6 +10,7 @@ import { AppShell, TopBar } from "@/components/app-shell";
 import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Card } from "@/lib/cards";
 import { cardsToCsv } from "@/lib/csv";
 import { deliverFile } from "@/lib/download";
+import { QuickValue } from "@/components/quick-value";
 
 export const Route = createFileRoute("/_authenticated/vault")({
   head: () => ({
@@ -161,6 +162,7 @@ function Tile({ c }: { c: Card }) {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const qc = useQueryClient();
   const [cropping, setCropping] = useState(false);
+  const [quick, setQuick] = useState(false);
   async function saveCrop(photo: string) {
     const front_path = await uploadPhoto(user.id, photo, "front");
     const { error } = await supabase.from("cards").update({ front_path }).eq("id", c.id);
@@ -172,6 +174,8 @@ function Tile({ c }: { c: Card }) {
   return (
     <div className="relative min-w-0">
       {cropping && url && <PhotoCropper src={url} onClose={() => setCropping(false)} onSave={saveCrop} />}
+      {quick && <QuickValue card={c} onClose={() => setQuick(false)} />}
+      <Button variant="secondary" size="icon" title="Quick edit value" aria-label={`Quick edit ${c.player} value`} className="absolute left-3 top-3 z-10" onClick={() => setQuick(true)}><Pencil /></Button>
       {url && <Button variant="secondary" size="icon" title="Crop card photo" aria-label={`Crop ${c.player} photo`} className="absolute right-3 top-3 z-10" onClick={() => setCropping(true)}><Crop /></Button>}
     <Link to="/card/$id" params={{ id: c.id }} className="block rounded-[10px] border border-border bg-surface p-2">
       <div className="relative aspect-[5/7] overflow-hidden rounded-[6px] bg-surface2">
@@ -192,8 +196,11 @@ function Tile({ c }: { c: Card }) {
 
 function Row({ c }: { c: Card }) {
   const { data: url } = useSignedUrl(c.front_path);
+  const [quick, setQuick] = useState(false);
   return (
-    <Link to="/card/$id" params={{ id: c.id }} className="flex items-center gap-3 rounded-[10px] border border-border bg-surface p-2">
+    <div className="flex items-center gap-2">
+    {quick && <QuickValue card={c} onClose={() => setQuick(false)} />}
+    <Link to="/card/$id" params={{ id: c.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-[10px] border border-border bg-surface p-2">
       <div className="h-[66px] w-[47px] shrink-0 overflow-hidden rounded-[6px] bg-surface2">
         {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-contain" /> : (
           <span className="grid size-full place-items-center font-mono text-[10px] text-muted-foreground">{c.year ?? "—"}</span>
@@ -216,5 +223,7 @@ function Row({ c }: { c: Card }) {
         )}
       </div>
     </Link>
+    <Button variant="secondary" size="icon" title="Quick edit value" aria-label={`Quick edit ${c.player} value`} onClick={() => setQuick(true)}><Pencil /></Button>
+    </div>
   );
 }
