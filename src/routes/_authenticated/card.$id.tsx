@@ -56,6 +56,7 @@ function Detail() {
   const [editing, setEditing] = useState<CardDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [comps, setComps] = useState<Awaited<ReturnType<typeof ebayAskingPrice>> | null>(null);
 
   const points = useMemo(() => {
     const cutoff = Date.now() - RANGES[range] * 864e5;
@@ -94,6 +95,7 @@ function Detail() {
     try {
       const { player, year, manufacturer, set_name, card_number, grading_company, grade } = card;
       const r = await ebay({ data: { player, year, manufacturer, set_name, card_number, grading_company, grade } });
+      setComps(r);
       if (r.median == null) throw new Error("No matching eBay listings found");
       const note = `eBay asking price (not sold): median of ${r.count} active listings, range ${usd(r.low)}–${usd(r.high)}.`;
       await supabase.from("cards").update({ estimated_value: r.median, value_note: note }).eq("id", card.id);
@@ -228,6 +230,34 @@ function Detail() {
               {busy ? "Working…" : "AI estimate"}
             </button>
           </div>
+          {comps && (
+            <div className="mt-3 rounded-[8px] border border-border p-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-primary">Active eBay comps · asking, not sold</p>
+                <a href={comps.searchUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-[10px] text-muted-foreground underline">All {comps.count} ↗</a>
+              </div>
+              <p className="mt-1 font-mono text-[10px] text-muted-foreground">Search: “{comps.query}”{comps.median != null && ` · median ${usd(comps.median)} · range ${usd(comps.low)}–${usd(comps.high)}`}</p>
+              {comps.comps.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">No matching listings right now.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-border">
+                  {comps.comps.map((c, i) => (
+                    <li key={i} className="flex items-center gap-3 py-2">
+                      {c.image ? <img src={c.image} alt="" className="h-14 w-10 shrink-0 rounded object-cover" loading="lazy" /> : <div className="h-14 w-10 shrink-0 rounded bg-muted" />}
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-2 text-xs">{c.title}</p>
+                        {c.condition && <p className="font-mono text-[10px] text-muted-foreground">{c.condition}</p>}
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="font-mono text-sm">{usd(c.price)}</p>
+                        {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] text-primary underline">View ↗</a>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           <button onClick={() => setSharing(true)} className="mt-2 h-10 w-full rounded-[8px] border border-border font-mono text-[11px] uppercase tracking-wider">
             Share showcase slab
           </button>
