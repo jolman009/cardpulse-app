@@ -52,15 +52,32 @@ export const ebayAskingPrice = createServerFn({ method: "POST" })
       console.error("eBay search failed", res.status, body);
       throw new Error(`eBay search failed (${res.status})`);
     }
-    const json = (await res.json()) as { itemSummaries?: { price?: { value: string } }[] };
-    const prices = (json.itemSummaries ?? [])
+    type Item = {
+      title?: string; itemWebUrl?: string; condition?: string;
+      price?: { value: string };
+      image?: { imageUrl?: string }; thumbnailImages?: { imageUrl?: string }[];
+    };
+    const json = (await res.json()) as { itemSummaries?: Item[] };
+    const items = json.itemSummaries ?? [];
+    const searchUrl = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&_sacat=261328`;
+    const comps = items
+      .map((i) => ({
+        title: i.title ?? "eBay listing",
+        price: Number(i.price?.value),
+        url: i.itemWebUrl && i.itemWebUrl.startsWith("https://") ? i.itemWebUrl : null,
+        image: i.thumbnailImages?.[0]?.imageUrl ?? i.image?.imageUrl ?? null,
+        condition: i.condition ?? null,
+      }))
+      .filter((c) => Number.isFinite(c.price) && c.price > 0)
+      .slice(0, 8);
+    const prices = items
       .map((i) => Number(i.price?.value))
       .filter((n) => Number.isFinite(n) && n > 0)
       .sort((a, b) => a - b);
-    if (!prices.length) return { median: null, low: null, high: null, count: 0, query: q };
+    if (!prices.length) return { median: null, low: null, high: null, count: 0, query: q, comps, searchUrl };
     // trim outliers (top/bottom 10%) before taking range
     const cut = Math.floor(prices.length * 0.1);
     const core = prices.length >= 10 ? prices.slice(cut, prices.length - cut) : prices;
     const median = core[Math.floor(core.length / 2)]!;
-    return { median, low: core[0]!, high: core[core.length - 1]!, count: prices.length, query: q };
+    return { median, low: core[0]!, high: core[core.length - 1]!, count: prices.length, query: q, comps, searchUrl };
   });
