@@ -29,6 +29,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-loss: var(--loss);
+  --color-warning: var(--warning);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -60,6 +61,7 @@
   --accent: oklch(0.245 0.022 220);
   --accent-foreground: oklch(0.95 0.01 180);
   --loss: oklch(0.68 0.2 32);
+  --warning: oklch(0.8 0.15 75);
   --destructive: oklch(0.68 0.2 32);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.31 0.025 220);
