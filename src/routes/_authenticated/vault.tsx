@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop, Download, LayoutGrid, List, Pencil } from "lucide-react";
+import { Crop, Download, RefreshCw, LayoutGrid, List, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
@@ -11,6 +11,9 @@ import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Car
 import { cardsToCsv } from "@/lib/csv";
 import { deliverFile } from "@/lib/download";
 import { QuickValue } from "@/components/quick-value";
+import { BatchRefresh } from "@/components/batch-refresh";
+import { allValuationsQuery } from "@/lib/cards";
+import { freshnessOf, lastValuedMap, FRESHNESS_CLASS, FRESHNESS_LABEL, type Freshness } from "@/lib/freshness";
 
 export const Route = createFileRoute("/_authenticated/vault")({
   head: () => ({
@@ -23,15 +26,22 @@ export const Route = createFileRoute("/_authenticated/vault")({
       { property: "og:description", content: "Your full sports card inventory." },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(cardsQuery),
+  loader: ({ context }) =>
+    Promise.all([context.queryClient.ensureQueryData(cardsQuery), context.queryClient.ensureQueryData(allValuationsQuery)]),
   component: Vault,
 });
 
-const FILTERS = ["All", "Graded", "Raw", "Unverified"] as const;
+const FILTERS = ["All", "Graded", "Raw", "Unverified", "Needs refresh"] as const;
 const SORTS = { value: "Value", recent: "Recent", year: "Year", player: "Player" } as const;
 
 function Vault() {
   const { data: cards } = useSuspenseQuery(cardsQuery);
+  const { data: vals } = useSuspenseQuery(allValuationsQuery);
+  const fresh = useMemo(() => {
+    const m = lastValuedMap(vals);
+    return new Map(cards.map((c) => [c.id, freshnessOf(m.get(c.id))] as const));
+  }, [cards, vals]);
+  const [refreshing, setRefreshing] = useState(false);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [sport, setSport] = useState<string>("All");
@@ -63,7 +73,7 @@ function Vault() {
       )
       .filter((c) => sport === "All" || (c.category ?? "Other") === sport)
       .filter((c) =>
-        filter === "All" ? true : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : c.verification === "unverified",
+        filter === "All" ? true : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : filter === "Unverified" ? c.verification === "unverified" : fresh.get(c.id) !== "fresh",
       )
       .sort((a, b) =>
         sort === "value"
@@ -74,7 +84,8 @@ function Vault() {
               ? a.player.localeCompare(b.player)
               : b.created_at.localeCompare(a.created_at),
       );
-  }, [cards, q, filter, sport, sort]);
+  }, [cards, q, filter, sport, sort, fresh]);
+  const stale = list.filter((c) => fresh.get(c.id) !== "fresh");
 
   return (
     <AppShell header={<TopBar left="Vault // inventory" right={`${list.length}/${cards.length}`} />}>
@@ -136,20 +147,26 @@ function Vault() {
             </button>
           ))}
         </div>
-        <Button variant="secondary" size="sm" onClick={exportCsv} className="w-full">
-          <Download /> Export CSV ({list.length})
-        </Button>
+        {refreshing && <BatchRefresh cards={stale} onClose={() => setRefreshing(false)} />}
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" size="sm" onClick={exportCsv}>
+            <Download /> Export CSV ({list.length})
+          </Button>
+          <Button variant="secondary" size="sm" disabled={!stale.length} onClick={() => setRefreshing(true)}>
+            <RefreshCw /> Refresh stale ({stale.length})
+          </Button>
+        </div>
         {list.length === 0 ? (
           <p className="py-10 text-center font-mono text-xs text-muted-foreground">
             {cards.length ? "No cards match." : "Your vault is empty."}
           </p>
         ) : view === "list" ? (
           <div className="space-y-2 pb-4">
-            {list.map((c) => <Row key={c.id} c={c} />)}
+            {list.map((c) => <Row key={c.id} c={c} f={fresh.get(c.id)!} />)}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 pb-4">
-            {list.map((c) => <Tile key={c.id} c={c} />)}
+            {list.map((c) => <Tile key={c.id} c={c} f={fresh.get(c.id)!} />)}
           </div>
         )}
       </div>
@@ -157,7 +174,7 @@ function Vault() {
   );
 }
 
-function Tile({ c }: { c: Card }) {
+function Tile({ c, f }: { c: Card; f: Freshness }) {
   const { data: url } = useSignedUrl(c.front_path);
   const { user } = useRouteContext({ from: "/_authenticated" });
   const qc = useQueryClient();
@@ -186,7 +203,7 @@ function Tile({ c }: { c: Card }) {
       <div className="mt-2 truncate text-[12px] font-semibold">{c.player || "Unknown"}</div>
       <div className="truncate text-[11px] text-muted-foreground">{cardTitle(c)}</div>
       <div className="mt-1 flex items-center justify-between font-mono text-[10px]">
-        <span className="text-primary">{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</span>
+        <span className="text-primary"><span title={`Value ${FRESHNESS_LABEL[f].toLowerCase()}`} aria-label={`Value ${FRESHNESS_LABEL[f]}`} className={`mr-1 inline-block size-1.5 rounded-full align-middle ${FRESHNESS_CLASS[f]}`} />{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</span>
         <span className="text-muted-foreground">{c.grade ? `${c.grading_company ?? ""} ${c.grade}` : "Raw"}</span>
       </div>
     </Link>
@@ -194,7 +211,7 @@ function Tile({ c }: { c: Card }) {
   );
 }
 
-function Row({ c }: { c: Card }) {
+function Row({ c, f }: { c: Card; f: Freshness }) {
   const { data: url } = useSignedUrl(c.front_path);
   const [quick, setQuick] = useState(false);
   return (
@@ -217,7 +234,7 @@ function Row({ c }: { c: Card }) {
         </div>
       </div>
       <div className="shrink-0 text-right font-mono text-[10px]">
-        <div className="text-[12px] text-primary">{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</div>
+        <div className="text-[12px] text-primary"><span title={`Value ${FRESHNESS_LABEL[f].toLowerCase()}`} aria-label={`Value ${FRESHNESS_LABEL[f]}`} className={`mr-1 inline-block size-1.5 rounded-full align-middle ${FRESHNESS_CLASS[f]}`} />{usd(c.estimated_value == null ? null : Number(c.estimated_value), true)}</div>
         {c.purchase_price != null && (
           <div className="mt-0.5 text-muted-foreground">cost {usd(Number(c.purchase_price), true)}</div>
         )}
