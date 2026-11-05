@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CONTAINER_TYPES, addCardsToContainer, containerIcon, containersQuery, type ContainerType } from "@/lib/containers";
 
 /** Bottom sheet: create binders/boxes and, when cardIds are given, add those cards to one. */
-export function ContainerPicker({ cardIds, onClose, onDone }: { cardIds?: string[]; onClose: () => void; onDone?: () => void }) {
+export function ContainerPicker({ cardIds, onClose, onDone }: { cardIds?: string[] | undefined; onClose: () => void; onDone?: () => void }) {
   const qc = useQueryClient();
   const { data: containers = [] } = useQuery(containersQuery);
   const [name, setName] = useState("");
@@ -21,7 +21,7 @@ export function ContainerPicker({ cardIds, onClose, onDone }: { cardIds?: string
     setBusy(true);
     const { error } = await supabase.from("containers").insert({ name: name.trim(), type });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setName("");
     await refresh();
   }
@@ -43,7 +43,7 @@ export function ContainerPicker({ cardIds, onClose, onDone }: { cardIds?: string
   async function remove(id: string) {
     if (!confirm("Delete this binder/box? Cards stay in your vault.")) return;
     const { error } = await supabase.from("containers").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await refresh();
   }
 
