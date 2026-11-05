@@ -1,6 +1,9 @@
+import type React from "react";
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop, Download, RefreshCw, LayoutGrid, List, Pencil } from "lucide-react";
+import { Crop, Download, RefreshCw, LayoutGrid, List, Pencil, CheckSquare, FolderPlus, FolderMinus, Settings2, Check } from "lucide-react";
+import { ContainerPicker } from "@/components/container-picker";
+import { cardContainersQuery, containersQuery, containerIcon, removeCardsFromContainer } from "@/lib/containers";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/photo-cropper";
@@ -27,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/vault")({
     ],
   }),
   loader: ({ context }) =>
-    Promise.all([context.queryClient.ensureQueryData(cardsQuery), context.queryClient.ensureQueryData(allValuationsQuery)]),
+    Promise.all([context.queryClient.ensureQueryData(cardsQuery), context.queryClient.ensureQueryData(allValuationsQuery), context.queryClient.ensureQueryData(containersQuery), context.queryClient.ensureQueryData(cardContainersQuery)]),
   component: Vault,
 });
 
@@ -41,6 +44,25 @@ function Vault() {
     const m = lastValuedMap(vals);
     return new Map(cards.map((c) => [c.id, freshnessOf(m.get(c.id))] as const));
   }, [cards, vals]);
+  const { data: containers } = useSuspenseQuery(containersQuery);
+  const { data: links } = useSuspenseQuery(cardContainersQuery);
+  const qc = useQueryClient();
+  const [box, setBox] = useState<string>("all");
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [picker, setPicker] = useState<null | "manage" | "add">(null);
+  const inBox = useMemo(() => new Set(links.filter((l) => l.container_id === box).map((l) => l.card_id)), [links, box]);
+  const countIn = (id: string) => links.filter((l) => l.container_id === id).length;
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const endSelect = () => { setSelecting(false); setSelected(new Set()); };
+  async function removeFromBox() {
+    try {
+      await removeCardsFromContainer(box, [...selected]);
+      await qc.invalidateQueries({ queryKey: ["card_containers"] });
+      toast.success(`Removed ${selected.size} card${selected.size === 1 ? "" : "s"}`);
+      endSelect();
+    } catch (e) { toast.error((e as Error).message); }
+  }
   const [refreshing, setRefreshing] = useState(false);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
@@ -71,6 +93,7 @@ function Vault() {
       .filter((c) =>
         !s || [c.player, c.team, c.set_name, c.manufacturer, c.year, c.card_number, c.category].some((v) => String(v ?? "").toLowerCase().includes(s)),
       )
+      .filter((c) => box === "all" || inBox.has(c.id))
       .filter((c) => sport === "All" || (c.category ?? "Other") === sport)
       .filter((c) =>
         filter === "All" ? true : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : filter === "Unverified" ? c.verification === "unverified" : fresh.get(c.id) !== "fresh",
@@ -84,7 +107,7 @@ function Vault() {
               ? a.player.localeCompare(b.player)
               : b.created_at.localeCompare(a.created_at),
       );
-  }, [cards, q, filter, sport, sort, fresh]);
+  }, [cards, q, filter, sport, sort, fresh, box, inBox]);
   const stale = list.filter((c) => fresh.get(c.id) !== "fresh");
 
   return (
@@ -147,7 +170,37 @@ function Vault() {
             </button>
           ))}
         </div>
+        <div className="flex gap-2 overflow-x-auto font-mono text-[11px] uppercase">
+          <button onClick={() => setBox("all")} className={`shrink-0 rounded-full border px-3 py-1.5 ${box === "all" ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>All cards</button>
+          {containers.map((b) => {
+            const Icon = containerIcon(b.type);
+            return (
+              <button key={b.id} onClick={() => setBox(b.id)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 normal-case ${box === b.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>
+                <Icon className="size-3.5" />{b.name} <span className="opacity-70">{countIn(b.id)}</span>
+              </button>
+            );
+          })}
+          <button onClick={() => setPicker("manage")} aria-label="Manage binders and boxes" className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-muted-foreground">
+            <Settings2 className="size-3.5" /> Binders
+          </button>
+        </div>
+        {picker && <ContainerPicker cardIds={picker === "add" ? [...selected] : undefined} onClose={() => setPicker(null)} onDone={endSelect} />}
         {refreshing && <BatchRefresh cards={stale} onClose={() => setRefreshing(false)} />}
+        {selecting ? (
+          <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-[10px] border border-primary bg-surface p-2">
+            <span className="font-mono text-[11px] uppercase">{selected.size} selected</span>
+            <button className="font-mono text-[11px] uppercase text-primary" onClick={() => setSelected(selected.size === list.length ? new Set() : new Set(list.map((c) => c.id)))}>
+              {selected.size === list.length ? "None" : "All"}
+            </button>
+            <div className="ml-auto flex gap-2">
+              {box !== "all" && <Button size="sm" variant="secondary" disabled={!selected.size} onClick={removeFromBox}><FolderMinus /> Remove</Button>}
+              <Button size="sm" disabled={!selected.size} onClick={() => setPicker("add")}><FolderPlus /> Add to…</Button>
+              <Button size="sm" variant="secondary" onClick={endSelect}>Done</Button>
+            </div>
+          </div>
+        ) : (
+          <Button variant="secondary" size="sm" className="w-full" disabled={!list.length} onClick={() => setSelecting(true)}><CheckSquare /> Select cards</Button>
+        )}
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" size="sm" onClick={exportCsv}>
             <Download /> Export CSV ({list.length})
@@ -162,11 +215,11 @@ function Vault() {
           </p>
         ) : view === "list" ? (
           <div className="space-y-2 pb-4">
-            {list.map((c) => <Row key={c.id} c={c} f={fresh.get(c.id)!} />)}
+            {list.map((c) => <Selectable key={c.id} on={selecting} checked={selected.has(c.id)} onToggle={() => toggle(c.id)}><Row c={c} f={fresh.get(c.id)!} /></Selectable>)}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 pb-4">
-            {list.map((c) => <Tile key={c.id} c={c} f={fresh.get(c.id)!} />)}
+            {list.map((c) => <Selectable key={c.id} on={selecting} checked={selected.has(c.id)} onToggle={() => toggle(c.id)}><Tile c={c} f={fresh.get(c.id)!} /></Selectable>)}
           </div>
         )}
       </div>
@@ -241,6 +294,25 @@ function Row({ c, f }: { c: Card; f: Freshness }) {
       </div>
     </Link>
     <Button variant="secondary" size="icon" title="Quick edit value" aria-label={`Quick edit ${c.player} value`} onClick={() => setQuick(true)}><Pencil /></Button>
+    </div>
+  );
+}
+
+function Selectable({ on, checked, onToggle, children }: { on: boolean; checked: boolean; onToggle: () => void; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <div className="relative min-w-0">
+      {children}
+      <button
+        onClick={onToggle}
+        aria-label={checked ? "Deselect card" : "Select card"}
+        aria-pressed={checked}
+        className={`absolute inset-0 z-20 rounded-[10px] border-2 ${checked ? "border-primary bg-primary/15" : "border-transparent bg-background/30"}`}
+      >
+        <span className={`absolute right-2 top-2 grid size-6 place-items-center rounded-full border ${checked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface"}`}>
+          {checked && <Check className="size-4" />}
+        </span>
+      </button>
     </div>
   );
 }
