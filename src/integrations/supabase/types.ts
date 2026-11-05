@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_containers: {
+        Row: {
+          card_id: string
+          container_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          card_id: string
+          container_id: string
+          created_at?: string
+          user_id?: string
+        }
+        Update: {
+          card_id?: string
+          container_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_containers_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_containers_container_id_fkey"
+            columns: ["container_id"]
+            isOneToOne: false
+            referencedRelation: "containers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           back_path: string | null
@@ -89,6 +125,30 @@ export type Database = {
         }
         Relationships: []
       }
+      containers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          type: Database["public"]["Enums"]["container_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          type?: Database["public"]["Enums"]["container_type"]
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          type?: Database["public"]["Enums"]["container_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       valuations: {
         Row: {
           card_id: string
@@ -132,6 +192,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      container_type: "binder" | "box" | "slab_case" | "collection"
       verification_status:
         | "unverified"
         | "user_reported"
@@ -264,6 +325,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      container_type: ["binder", "box", "slab_case", "collection"],
       verification_status: [
         "unverified",
         "user_reported",
