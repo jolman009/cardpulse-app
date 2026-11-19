@@ -75,7 +75,7 @@ function Batch() {
     let saved = 0;
     try {
       for (const it of ready) {
-        const { confidence: _c, ...r } = it.result!;
+        const { confidence: _c, variations: _v, ...r } = it.result!;
         const front_path = await uploadPhoto(user.id, it.front, "front");
         const back_path = it.back ? await uploadPhoto(user.id, it.back, "back") : null;
         const graded = !!r.grading_company && !!r.grade;
