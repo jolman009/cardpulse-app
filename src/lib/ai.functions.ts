@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/responses";
 const MODEL = "openai/gpt-6-astra";
 
-const FIELDS = `{"player":string,"team":string|null,"year":number|null,"manufacturer":string|null,"set_name":string|null,"card_number":string|null,"condition":string|null,"grading_company":string|null,"grade":string|null,"cert_number":string|null,"category":"Baseball"|"Basketball"|"Football"|"Hockey"|"Soccer"|"Other"|null,"estimated_value":number|null,"value_note":string,"confidence":number}`;
+const FIELDS = `{"player":string,"team":string|null,"year":number|null,"manufacturer":string|null,"set_name":string|null,"card_number":string|null,"condition":string|null,"grading_company":string|null,"grade":string|null,"cert_number":string|null,"category":"Baseball"|"Basketball"|"Football"|"Hockey"|"Soccer"|"Other"|null,"estimated_value":number|null,"value_note":string,"confidence":number,"variations":[{"name":string,"look":string,"estimated_value":number|null,"likelihood":number}]}`;
 
 async function callGateway(content: unknown[]): Promise<string> {
   const key = process.env["LOVABLE_API_KEY"];
@@ -62,7 +62,9 @@ export type Identified = {
   set_name: string | null; card_number: string | null; condition: string | null;
   grading_company: string | null; grade: string | null; cert_number: string | null; category: string | null;
   estimated_value: number | null; value_note: string | null; confidence: number | null;
+  variations?: Variation[] | null;
 };
+export type Variation = { name: string; look: string; estimated_value: number | null; likelihood: number };
 
 function parseJson(text: string) {
   const m = text.match(/\{[\s\S]*\}/);
@@ -79,7 +81,7 @@ export const identifyCard = createServerFn({ method: "POST" })
     const content: unknown[] = [
       {
         type: "input_text",
-        text: `You are an expert sports card identifier (baseball, basketball, football, hockey, soccer, other). Read all printed text on these card photos (front${data.back ? " and back" : ""}). Identify the card and its sport (category). If it is in a grading slab, read the grading company, grade and certificate number from the label. Estimate a rough current market value in USD for this exact card and condition based on your general knowledge (clearly an estimate). Reply with ONLY JSON matching: ${FIELDS}. value_note: one short sentence on what the estimate assumes. confidence: 0-1. Use null when unknown; never invent.`,
+        text: `You are an expert sports card identifier (baseball, basketball, football, hockey, soccer, other). Read all printed text on these card photos (front${data.back ? " and back" : ""}). Identify the card and its sport (category). If it is in a grading slab, read the grading company, grade and certificate number from the label. Estimate a rough current market value in USD for this exact card and condition based on your general knowledge (clearly an estimate). Reply with ONLY JSON matching: ${FIELDS}. value_note: one short sentence on what the estimate assumes. confidence: 0-1. Use null when unknown; never invent. variations: for modern sets with parallels (e.g. Topps Chrome, Panini Prizm), list the 3-4 most probable parallels/variations this exact card could be (always include "Base" if plausible), most likely first. name: short parallel name (e.g. "Base", "Refractor", "Silver Prizm", "Pink Prizm", "SP Image Variation"). look: one short visual cue to tell it apart (border color, shimmer pattern, serial numbering). estimated_value: value for that parallel. likelihood 0-1. Use [] if the set has no parallels. set_name must NOT include the parallel name.`,
       },
       { type: "input_image", image_url: data.front },
     ];

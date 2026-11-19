@@ -7,7 +7,7 @@ import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { CameraCapture } from "@/components/camera-capture";
 import { PhotoCropper } from "@/components/photo-cropper";
 import { CardForm, type CardDraft } from "@/components/card-form";
-import { identifyCard } from "@/lib/ai.functions";
+import { identifyCard, type Variation } from "@/lib/ai.functions";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -36,6 +36,9 @@ function Scan() {
   const [back, setBack] = useState<string | null>(null);
   const [draft, setDraft] = useState<CardDraft | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
+  const [variations, setVariations] = useState<Variation[]>([]);
+  const [baseSet, setBaseSet] = useState<string>("");
+  const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<"id" | "save" | null>(null);
   const [cam, setCam] = useState<"front" | "back" | null>(null);
   const [crop, setCrop] = useState<{ src: string; side: "front" | "back" } | null>(null);
@@ -53,7 +56,11 @@ function Scan() {
     setBusy("id");
     try {
       const r = await identify({ data: { front, back } });
-      const { confidence: conf, ...rest } = r;
+      const { confidence: conf, variations: vars, ...rest } = r;
+      const list = (Array.isArray(vars) ? vars : []).filter((v) => v?.name).slice(0, 4);
+      setVariations(list);
+      setBaseSet(rest.set_name ?? "");
+      setPicked(null);
       setConfidence(typeof conf === "number" ? conf : null);
       const graded = !!rest.grading_company && !!rest.grade;
       setDraft({ ...EMPTY, ...rest, player: rest.player ?? "", verification: graded ? "graded" : "unverified" });
@@ -62,6 +69,17 @@ function Scan() {
     } finally {
       setBusy(null);
     }
+  }
+
+  function pickVariation(v: Variation) {
+    if (!draft) return;
+    setPicked(v.name);
+    const isBase = /^base$/i.test(v.name.trim());
+    setDraft({
+      ...draft,
+      set_name: [baseSet, isBase ? "" : v.name].filter(Boolean).join(" ") || null,
+      estimated_value: v.estimated_value ?? draft.estimated_value ?? null,
+    });
   }
 
   async function save() {
@@ -163,10 +181,40 @@ function Scan() {
               {draft.value_note && <p className="mt-2 text-xs text-muted-foreground">{draft.value_note}</p>}
               <p className="mt-2 text-xs text-muted-foreground">Review every field — AI can misread cards.</p>
             </Panel>
+            {variations.length > 0 && (
+              <Panel>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-primary">Which version is it?</span>
+                  <span className="font-mono text-[10px] text-muted-foreground">tap to confirm</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">Parallels look alike in photos — compare the cue to your card.</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {variations.map((v) => {
+                    const on = picked === v.name;
+                    return (
+                      <button
+                        key={v.name}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => pickVariation(v)}
+                        className={`rounded-[10px] border p-3 text-left transition ${on ? "border-primary bg-primary/10" : "border-border bg-surface"}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-sm font-semibold">{v.name}</span>
+                          <span className="font-mono text-[10px] text-muted-foreground">{Math.round((v.likelihood ?? 0) * 100)}%</span>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{v.look}</p>
+                        <p className="mt-2 font-mono text-xs">{usd(v.estimated_value ?? null)} <span className="text-muted-foreground">AI est.</span></p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Panel>
+            )}
             <CardForm value={draft} onChange={setDraft} />
             <div className="grid grid-cols-2 gap-3 pb-4">
               <button
-                onClick={() => { setDraft(null); setConfidence(null); }}
+                onClick={() => { setDraft(null); setConfidence(null); setVariations([]); setPicked(null); }}
                 className="h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold"
               >
                 Back
