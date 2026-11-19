@@ -10,3 +10,4 @@
 - [ ] Publish so the share slab, eBay pricing and Vault CSV export reach the live site (needs user action)
 - [x] Vault CSV export of the cards currently shown (search, filter and sort applied)
 - [x] Value freshness dots, Needs refresh filter and batch refresh with review in the Vault
+- [x] Binders & boxes (icon types, many-to-many) + Vault multi-select add/remove
