@@ -181,8 +181,11 @@ function Vault() {
             );
           })}
           <button onClick={() => setPicker("manage")} aria-label="Manage binders and boxes" className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-muted-foreground">
-            <Settings2 className="size-3.5" /> Binders
+            <Settings2 className="size-3.5" /> Manage
           </button>
+          <Link to="/binders" className="flex shrink-0 items-center gap-1.5 rounded-full border border-primary px-3 py-1.5 text-primary">
+            Binders view →
+          </Link>
         </div>
         {picker && <ContainerPicker cardIds={picker === "add" ? [...selected] : undefined} onClose={() => setPicker(null)} onDone={endSelect} />}
         {refreshing && <BatchRefresh cards={stale} onClose={() => setRefreshing(false)} />}
