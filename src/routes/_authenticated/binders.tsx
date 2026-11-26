@@ -91,18 +91,20 @@ function Binders() {
   );
 }
 
-const QUICK = ["All", "In binder", "Graded", "Raw"] as const;
+const QUICK = ["All", "Graded", "Raw"] as const;
 
 function OrganizePanel({ binder, cards, inside, onClose }: { binder: Container; cards: Card[]; inside: Set<string>; onClose: () => void }) {
   const qc = useQueryClient();
   const [sel, setSel] = useState<Set<string>>(() => new Set(inside));
   const [q, setQ] = useState("");
   const [quick, setQuick] = useState<(typeof QUICK)[number]>("All");
+  const [mode, setMode] = useState<"inside" | "add">("inside");
   const [saving, setSaving] = useState(false);
   const Icon = containerIcon(binder.type);
-  const shown = cards.filter((c) => {
+  // Only this binder's cards by default; the rest of the vault appears only in "Add cards".
+  const pool = cards.filter((c) => (mode === "inside" ? inside.has(c.id) : !inside.has(c.id)));
+  const shown = pool.filter((c) => {
     const graded = !!c.grading_company && !!c.grade;
-    if (quick === "In binder" && !sel.has(c.id)) return false;
     if (quick === "Graded" && !graded) return false;
     if (quick === "Raw" && graded) return false;
     const hay = [c.player, c.team, c.year, c.set_name, c.manufacturer, c.notes].join(" ").toLowerCase();
@@ -132,10 +134,20 @@ function OrganizePanel({ binder, cards, inside, onClose }: { binder: Container; 
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/80" onClick={onClose}>
       <div role="dialog" aria-label={`Organize ${binder.name}`} className="flex max-h-[92vh] w-full max-w-[430px] flex-col rounded-t-[16px] border border-border bg-surface" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border p-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold"><Icon className="size-4 text-primary" /> {binder.name} <span className="font-mono text-[11px] text-muted-foreground">{sel.size} selected</span></h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold"><Icon className="size-4 text-primary" /> {binder.name} <span className="font-mono text-[11px] text-muted-foreground">{inside.size} card{inside.size === 1 ? "" : "s"}</span></h2>
           <button aria-label="Close" onClick={onClose}><X className="size-4" /></button>
         </div>
         <div className="space-y-2 p-4 pb-2">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setMode("inside")}
+              className={`rounded-[10px] border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] ${mode === "inside" ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
+            >In binder ({inside.size})</button>
+            <button
+              onClick={() => setMode("add")}
+              className={`rounded-[10px] border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] ${mode === "add" ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
+            >Add cards ({cards.length - inside.size})</button>
+          </div>
           <label className="flex h-10 items-center gap-2 rounded-[10px] border border-border bg-background px-3">
             <Search className="size-4 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search player, team, year, set…" className="flex-1 bg-transparent text-sm outline-none" />
@@ -145,13 +157,14 @@ function OrganizePanel({ binder, cards, inside, onClose }: { binder: Container; 
               <button key={f} onClick={() => setQuick(f)} className={`shrink-0 rounded-full border px-3 py-1.5 ${quick === f ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>{f}</button>
             ))}
             <button
-              onClick={() => setSel((s) => { const n = new Set(s); shown.forEach((c) => (allShown ? n.delete(c.id) : n.add(c.id))); return n; })}
+              onClick={() => setSel((s) => { const n = new Set(s); shown.forEach((c) => (mode === "inside" || allShown ? n.delete(c.id) : n.add(c.id))); return n; })}
               className="ml-auto shrink-0 rounded-full border border-dashed border-border px-3 py-1.5 text-muted-foreground"
-            >{allShown ? "Clear shown" : `Select shown (${shown.length})`}</button>
+            >{mode === "inside" ? `Remove shown (${shown.length})` : allShown ? "Clear shown" : `Select shown (${shown.length})`}</button>
           </div>
+          <p className="font-mono text-[10px] text-muted-foreground">{mode === "inside" ? "Untick a card to take it out of this binder." : "Tick a card to put it in this binder."}</p>
         </div>
         <div className="flex-1 space-y-2 overflow-y-auto px-4">
-          {shown.length === 0 && <p className="py-6 text-center font-mono text-xs text-muted-foreground">No cards match.</p>}
+          {shown.length === 0 && <p className="py-6 text-center font-mono text-xs text-muted-foreground">{mode === "inside" ? "This binder is empty. Tap Add cards to put cards in it." : "No cards left to add."}</p>}
           {shown.map((c) => <PickRow key={c.id} card={c} on={sel.has(c.id)} onToggle={() => toggle(c.id)} />)}
         </div>
         <div className="grid grid-cols-2 gap-3 border-t border-border p-4">
