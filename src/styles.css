@@ -44,6 +44,8 @@
 
 /* Neon tech grid — dark first */
 :root {
+  color-scheme: dark;
+  --browser-theme-color: #0a0f13;
   --radius: 0.625rem;
   --background: oklch(0.155 0.012 230);
   --foreground: oklch(0.95 0.01 180);
@@ -73,6 +75,39 @@
   --chart-4: oklch(0.85 0.15 95);
   --chart-5: oklch(0.6 0.05 215);
   --grid-line: color-mix(in oklab, var(--primary) 6%, transparent);
+}
+
+:root.light {
+  color-scheme: light;
+  --browser-theme-color: #f5f9f8;
+  --background: oklch(0.98 0.005 170);
+  --foreground: oklch(0.23 0.025 220);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --surface2: oklch(0.94 0.012 170);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.46 0.1 168);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--surface2);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface2);
+  --muted-foreground: oklch(0.46 0.025 215);
+  --accent: oklch(0.91 0.025 168);
+  --accent-foreground: var(--foreground);
+  --loss: oklch(0.53 0.18 32);
+  --warning: oklch(0.51 0.12 75);
+  --destructive: var(--loss);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.83 0.018 180);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: var(--loss);
+  --chart-3: oklch(0.52 0.12 220);
+  --chart-4: oklch(0.56 0.12 95);
+  --chart-5: oklch(0.48 0.05 215);
+  --grid-line: color-mix(in oklab, var(--primary) 8%, transparent);
 }
 
 @utility grid-bg {

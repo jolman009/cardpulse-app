@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "@/components/theme-provider";
 
 const TABS = [
   { to: "/home", label: "Home" },
@@ -42,7 +43,10 @@ export function TopBar({ left, right, sub }: { left: ReactNode; right?: ReactNod
           <span className="inline-block size-2.5 shrink-0 rounded-full bg-primary animate-live" />
           <span className="truncate font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{left}</span>
         </div>
-        {right && <span className="font-mono text-[11px] text-muted-foreground">{right}</span>}
+        <div className="flex items-center gap-2">
+          {right && <span className="font-mono text-[11px] text-muted-foreground">{right}</span>}
+          <ThemeToggle />
+        </div>
       </div>
       {sub && <div className="mt-2 font-mono text-[11px] text-muted-foreground">{sub}</div>}
     </div>

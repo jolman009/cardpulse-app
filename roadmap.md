@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Light/dark toggle with a saved preference
 - [x] eBay asking-price lookup on card page
 - [x] Add eBay keys and verify access after exemption
 - [ ] Switch to sold prices (blocked: eBay Marketplace Insights approval)

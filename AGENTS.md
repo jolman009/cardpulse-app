@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Theme state is shared by a root provider, applied through semantic CSS tokens and persisted in browser storage; this keeps every screen consistent without changing card data.
 - Card data is read/written from the browser via the Cloud client under RLS (owner-only); AI calls live in `src/lib/ai.functions.ts` server functions behind `requireSupabaseAuth` — keeps the AI key server-side.
 - Value history is append-only rows in `valuations`; charts derive from them — no external pricing feed yet, so all values are labeled AI estimates.
 - "Authenticated" verification is never user-selectable — only a trusted third-party source may set it.
