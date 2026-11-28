@@ -16,6 +16,7 @@ const SOURCE_LABEL: Record<string, string> = { ai_estimate: "AI estimate", ebay_
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/card/$id")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Card detail — Diamond Vault" },

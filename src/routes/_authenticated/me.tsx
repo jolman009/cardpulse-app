@@ -4,6 +4,7 @@ import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/me")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Account — Diamond Vault" },

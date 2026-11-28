@@ -6,6 +6,7 @@ import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { allValuationsQuery, cardsQuery, cardTitle, usd } from "@/lib/cards";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Analytics — Diamond Vault" },

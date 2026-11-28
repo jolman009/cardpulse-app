@@ -12,6 +12,7 @@ import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/scan")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Scan a card — Diamond Vault" },

@@ -19,6 +19,7 @@ import { allValuationsQuery } from "@/lib/cards";
 import { freshnessOf, lastValuedMap, FRESHNESS_CLASS, FRESHNESS_LABEL, type Freshness } from "@/lib/freshness";
 
 export const Route = createFileRoute("/_authenticated/vault")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Vault — Diamond Vault" },

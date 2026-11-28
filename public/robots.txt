@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://diamond-card-vault.lovable.app/sitemap.xml

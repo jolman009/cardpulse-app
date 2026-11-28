@@ -56,6 +56,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -63,6 +64,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0a0f13" },
       { title: "Diamond Vault — Sports card collection tracker" },
       { name: "description", content: "Scan, identify and track the value of your sports card collection." },
+      { name: "google-site-verification", content: "xuh57fHtLs4cpQEByf8fTND52Dh6-pPY9yfxQGMXh7s" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

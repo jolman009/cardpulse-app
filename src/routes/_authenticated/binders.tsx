@@ -14,6 +14,7 @@ import {
 } from "@/lib/containers";
 
 export const Route = createFileRoute("/_authenticated/binders")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Binders & boxes — Diamond Vault" },
