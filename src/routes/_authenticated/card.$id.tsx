@@ -11,6 +11,7 @@ import { cardQuery, cardTitle, usd, useSignedUrl, valuationsQuery, VERIFICATION_
 import { ebayAskingPrice } from "@/lib/ebay.functions";
 import { ShareSlab } from "@/components/share-slab";
 import { Share2 } from "lucide-react";
+import { PreGrade } from "@/components/pre-grade";
 
 const SOURCE_LABEL: Record<string, string> = { ai_estimate: "AI estimate", ebay_asking: "eBay asking price", user: "Your value" };
 import { supabase } from "@/integrations/supabase/client";
@@ -264,6 +265,8 @@ function Detail() {
           </button>
           {sharing && <ShareSlab card={card} photoUrl={frontUrl} onClose={() => setSharing(false)} />}
         </Panel>
+
+        <PreGrade cardId={card.id} title={`${card.player} ${cardTitle(card)}${card.card_number ? ` #${card.card_number}` : ""}`} frontUrl={frontUrl} backUrl={backUrl} />
 
         {editing ? (
           <>

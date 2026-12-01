@@ -8,6 +8,13 @@
       "when": 1793861076008,
       "tag": "0000_binders_boxes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796122538952,
+      "tag": "0001_create_card_inspections",
+      "breakpoints": true
     }
   ]
 }

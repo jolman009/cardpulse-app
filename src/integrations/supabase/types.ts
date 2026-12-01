@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           container_id: string
@@ -50,6 +51,39 @@ export type Database = {
           },
         ]
       }
+      card_inspections: {
+        Row: {
+          card_id: string
+          created_at: string
+          id: string
+          result: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          created_at?: string
+          id?: string
+          result: NonNullable<Json>
+          user_id?: string
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          id?: string
+          result?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_inspections_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           back_path: string | null
@@ -75,6 +109,7 @@ export type Database = {
           verification: Database["public"]["Enums"]["verification_status"]
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           back_path?: string | null
           card_number?: string | null
@@ -133,6 +168,7 @@ export type Database = {
           type: Database["public"]["Enums"]["container_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -158,6 +194,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           id?: string
