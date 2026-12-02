@@ -1,4 +1,4 @@
-import { GRADING_FEE, gradeVerdict, type Inspection } from "./grading";
+import { GRADING_FEE, PSA_VALUE_MAX_INSURED, gradeVerdict, type Inspection } from "./grading";
 
 export type AdvisorCard = {
   id: string;
@@ -24,6 +24,8 @@ export function advise(card: AdvisorCard, inspection: Inspection | null, market:
   if (raw && inspection) {
     const g = gradeVerdict(inspection, fee);
     if (g.label === "Submit") return { cardId: card.id, action: "grade", reason: g.reason, impact: g.net };
+    if (inspection.graded_value != null && inspection.graded_value > PSA_VALUE_MAX_INSURED)
+      return { cardId: card.id, action: "inspect", reason: g.reason, impact: null };
   }
   if (v != null && v > 0 && market != null) {
     if (market >= v * HOT)

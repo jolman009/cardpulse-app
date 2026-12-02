@@ -8,7 +8,8 @@
 - [x] Enlarge mobile camera frame and verify front/back capture with simulated camera
 - [x] Showcase share slab (branded image: photo, grade badge, value, save/share/copy link)
 - [x] Share shortcut in card page top bar; share dialog fits the app column width
-- [x] Pre-Grade Inspector (Claude, PSA, $25 fee) on card page
+- [x] Pre-Grade Inspector (Claude, PSA Value pricing) on card page
+- [x] Update PSA Value fee to $39.99 and check the $500 insured-value limit in Inspector and Advisor
 - [ ] Publish so the share slab, eBay pricing and Vault CSV export reach the live site (needs user action)
 - [x] Vault CSV export of the cards currently shown (search, filter and sort applied)
 - [x] Value freshness dots, Needs refresh filter and batch refresh with review in the Vault

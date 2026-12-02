@@ -5,8 +5,14 @@ const card = { id: "c", estimated_value: 100, purchase_price: null, grading_comp
 const insp = { centering: { front_lr: "", front_tb: "", back_lr: null, back_tb: null }, subgrades: { centering: 9, corners: 9, edges: 9, surface: 9 }, flaws: [], grade_low: 9, grade_high: 10, summary: "", confidence: 0.9, graded_value: 200, raw_value: 100 };
 
 describe("advise", () => {
-  it("grades when the inspection says submit after the $25 fee", () => {
-    expect(advise(card, insp, null)).toMatchObject({ action: "grade", impact: 75 });
+  it("grades when the inspection says submit after the $39.99 fee", () => {
+    expect(advise(card, insp, null)).toMatchObject({ action: "grade", impact: 60.01 });
+  });
+  it("does not recommend grading when the new Value fee eats the gain", () => {
+    expect(advise(card, { ...insp, graded_value: 135 }, null)).toBeNull();
+  });
+  it("checks a higher tier instead of using Value above $500", () => {
+    expect(advise(card, { ...insp, graded_value: 501 }, null)).toMatchObject({ action: "inspect", impact: null });
   });
   it("does not grade an already graded card", () => {
     expect(advise({ ...card, grading_company: "PSA" }, insp, null)).toBeNull();

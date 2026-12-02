@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { inspectCard } from "@/lib/inspect.functions";
-import { GRADING_FEE, gradeVerdict, type Inspection } from "@/lib/grading";
+import { GRADING_FEE, PSA_VALUE_MAX_INSURED, gradeVerdict, type Inspection } from "@/lib/grading";
 import { usd } from "@/lib/cards";
 import { Panel } from "@/components/app-shell";
 
@@ -70,13 +70,16 @@ export function PreGrade({ cardId, title, frontUrl, backUrl }: { cardId: string;
           )}
           <p className="mt-2 text-sm">{r.summary}</p>
           <div className="mt-3 rounded-[8px] border border-border p-2.5 font-mono text-[10px] text-muted-foreground">
-            Raw {usd(r.raw_value)} → graded {usd(r.graded_value)} − {usd(GRADING_FEE)} fee. {v.reason}
+            Raw {usd(r.raw_value)} → graded {usd(r.graded_value)}. {v.reason}
           </div>
           <p className="mt-2 font-mono text-[10px] text-muted-foreground">
             AI opinion from photos ({Math.round(r.confidence * 100)}% confident){latest && ` · ${new Date(latest.created_at).toLocaleDateString()}`}. Not a real grade; values are AI estimates.
           </p>
         </>
       )}
+      <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+        PSA Value: ${GRADING_FEE.toFixed(2)}/card · max insured value {usd(PSA_VALUE_MAX_INSURED)}. Shipping and other submission costs extra.
+      </p>
       {!frontUrl && <p className="mt-2 text-xs text-muted-foreground">Add a front photo to inspect this card.</p>}
       <button disabled={busy || !frontUrl} onClick={run} className="mt-3 h-10 w-full rounded-[8px] border border-primary/50 font-mono text-[11px] uppercase tracking-wider text-primary disabled:opacity-40">
         {busy ? "Claude is inspecting… (up to a minute)" : r ? "Re-inspect condition" : "Inspect condition"}

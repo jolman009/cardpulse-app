@@ -5,7 +5,7 @@ import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { cardsQuery, cardTitle, usd } from "@/lib/cards";
 import { advise, type Action, type Advice } from "@/lib/advisor";
-import type { Inspection } from "@/lib/grading";
+import { GRADING_FEE, PSA_VALUE_MAX_INSURED, type Inspection } from "@/lib/grading";
 
 const signalsQuery = queryOptions({
   queryKey: ["advisor-signals"],
@@ -26,7 +26,14 @@ const signalsQuery = queryOptions({
 
 export const Route = createFileRoute("/_authenticated/advisor")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Vault Advisor — Diamond Vault" }, { name: "description", content: "Which cards to grade, sell or trade." }] }),
+  head: () => ({ meta: [
+    { title: "Vault Advisor — Diamond Vault" },
+    { name: "description", content: "Review sports card grading, selling and trading recommendations using estimates and PSA Value fees." },
+    { property: "og:title", content: "Vault Advisor — Diamond Vault" },
+    { property: "og:description", content: "Review sports card grading, selling and trading recommendations using estimates and PSA Value fees." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(cardsQuery), context.queryClient.ensureQueryData(signalsQuery)]),
   component: Advisor,
 });
@@ -53,7 +60,7 @@ function Advisor() {
     <AppShell header={<TopBar left="Vault Advisor" right={`${advice.length} picks`} />}>
       <div className="space-y-4 p-4">
         <p className="font-mono text-[11px] text-muted-foreground">
-          Suggestions use AI value estimates, your pre-grade checks, eBay asking prices (not sold) and a $25 grading fee. Not financial advice.
+          Suggestions use AI value estimates, your pre-grade checks, eBay asking prices (not sold) and PSA Value at ${GRADING_FEE.toFixed(2)}/card (max insured value {usd(PSA_VALUE_MAX_INSURED)}). Shipping and other submission costs extra. Not financial advice.
         </p>
         <div className="grid grid-cols-4 gap-1 rounded-[10px] border border-border p-1">
           {TABS.map((t) => {
@@ -70,7 +77,8 @@ function Advisor() {
           <Panel><p className="text-sm text-muted-foreground">No cards here right now. Add values, check eBay prices or run pre-grade checks to get more suggestions.</p></Panel>
         ) : (
           list.map((a) => {
-            const c = byId.get(a.cardId)!;
+            const c = byId.get(a.cardId);
+            if (!c) return null;
             return (
               <Link key={a.cardId} to="/card/$id" params={{ id: a.cardId }} className="block">
                 <Panel>
