@@ -57,7 +57,7 @@ function Home() {
                   />
                 ))}
           </div>
-          <Link to="/analytics" className="mt-3 inline-block font-mono text-[10px] uppercase tracking-wider text-primary">Explore analytics →</Link>
+          <div className="mt-3 flex gap-4"><Link to="/analytics" className="font-mono text-[10px] uppercase tracking-wider text-primary">Explore analytics →</Link><Link to="/advisor" className="font-mono text-[10px] uppercase tracking-wider text-primary">Vault Advisor →</Link></div>
         </Panel>
       </div>
 
