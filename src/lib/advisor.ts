@@ -10,9 +10,9 @@ export type Action = "grade" | "inspect" | "sell" | "trade";
 export type Advice = { cardId: string; action: Action; reason: string; impact: number | null };
 
 export const INSPECT_MIN_VALUE = 50; // raw cards worth at least this deserve a pre-grade check
-export const HOT = 1.15; // eBay asking ≥ 115% of estimate → market running hot
-export const COLD = 0.85; // eBay asking ≤ 85% of estimate → market cooling
-export const PROFIT = 0.5; // +50% over cost → take-profit candidate
+export const HOT = 1.1; // eBay asking ≥ 110% of estimate → sell candidate
+export const COLD = 0.9; // eBay asking ≤ 90% of estimate → trade candidate
+export const PROFIT = 0.25; // +25% over cost → take-profit candidate
 export const LOSS = -0.3; // −30% vs cost → trade candidate
 
 const $ = (n: number) => `$${Math.round(n).toLocaleString()}`;
@@ -28,9 +28,9 @@ export function advise(card: AdvisorCard, inspection: Inspection | null, market:
       return { cardId: card.id, action: "inspect", reason: g.reason, impact: null };
   }
   if (v != null && v > 0 && market != null) {
-    if (market >= v * HOT)
+    if (market / v >= HOT)
       return { cardId: card.id, action: "sell", reason: `eBay asking prices (${$(market)}) are well above your ${$(v)} estimate — the market is hot.`, impact: market - v };
-    if (market <= v * COLD)
+    if (market / v <= COLD)
       return { cardId: card.id, action: "trade", reason: `eBay asking prices (${$(market)}) are below your ${$(v)} estimate — trade while its value holds.`, impact: v - market };
   }
   if (v != null && card.purchase_price != null && card.purchase_price > 0) {

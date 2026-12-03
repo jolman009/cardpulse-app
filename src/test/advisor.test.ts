@@ -17,15 +17,25 @@ describe("advise", () => {
   it("does not grade an already graded card", () => {
     expect(advise({ ...card, grading_company: "PSA" }, insp, null)).toBeNull();
   });
-  it("sells when eBay asking is 15%+ above the estimate", () => {
-    expect(advise(card, null, 115)?.action).toBe("sell");
+  it("sells at a 10% asking premium but not below it", () => {
+    const graded = { ...card, grading_company: "PSA" };
+    expect(advise(graded, null, 110)?.action).toBe("sell");
+    expect(advise(graded, null, 109.99)).toBeNull();
   });
-  it("trades when eBay asking is 15%+ below the estimate", () => {
-    expect(advise(card, null, 85)?.action).toBe("trade");
+  it("trades at a 10% asking discount but not above it", () => {
+    const graded = { ...card, grading_company: "PSA" };
+    expect(advise(graded, null, 90)?.action).toBe("trade");
+    expect(advise(graded, null, 90.01)).toBeNull();
   });
-  it("sells at +50% over cost and trades at −30%", () => {
-    expect(advise({ ...card, purchase_price: 60, estimated_value: 90 }, null, null)?.action).toBe("sell");
-    expect(advise({ ...card, purchase_price: 100, estimated_value: 40 }, null, null)?.action).toBe("trade");
+  it("sells at a 25% estimated gain over cost but not below it", () => {
+    const purchased = { ...card, purchase_price: 100, grading_company: "PSA" };
+    expect(advise({ ...purchased, estimated_value: 125 }, null, null)?.action).toBe("sell");
+    expect(advise({ ...purchased, estimated_value: 124.99 }, null, null)).toBeNull();
+  });
+  it("keeps the trade loss cutoff at −30%", () => {
+    const purchased = { ...card, purchase_price: 100, grading_company: "PSA" };
+    expect(advise({ ...purchased, estimated_value: 70 }, null, null)?.action).toBe("trade");
+    expect(advise({ ...purchased, estimated_value: 70.01 }, null, null)).toBeNull();
   });
   it("suggests inspecting raw cards worth $50+ with no inspection", () => {
     expect(advise(card, null, null)?.action).toBe("inspect");
