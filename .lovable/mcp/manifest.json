@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://lybyzywmovqrnynxtoas.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "diamond-card-vault",
+      "version": "0.1.0",
+      "title": "Diamond Card Vault"
+    },
+    "tools": [
+      {
+        "name": "list_cards",
+        "title": "Search Vault cards",
+        "description": "Search the signed-in user's sports cards by text, sport and grading status. Values are estimates.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "Optional player, team, set, manufacturer, year or card-number text.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "sport": {
+              "description": "Optional sport filter.",
+              "type": "string",
+              "enum": [
+                "Baseball",
+                "Basketball",
+                "Football",
+                "Hockey",
+                "Soccer",
+                "Other"
+              ]
+            },
+            "graded": {
+              "description": "True for graded cards, false for raw cards, or omit for both.",
+              "type": "boolean"
+            },
+            "limit": {
+              "default": 50,
+              "description": "Maximum number of cards to return, up to 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_card",
+        "title": "Get card details",
+        "description": "Get one card from the signed-in user's Vault by its card ID. Values are estimates.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The card ID returned by list_cards."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "collection_summary",
+        "title": "Summarize collection",
+        "description": "Summarize the signed-in user's Vault size, estimated value, purchase cost and sports breakdown.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
