@@ -90,6 +90,7 @@ function Batch() {
         setItems((xs) => xs.filter((x) => x.id !== it.id));
         saved++;
       }
+      if (saved > 0) window.gtag?.("event", "save_card", { method: "batch", cards: saved });
       toast.success(`Added ${saved} card${saved === 1 ? "" : "s"} to vault`);
       await qc.invalidateQueries();
       navigate({ to: "/vault" });

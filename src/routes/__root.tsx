@@ -85,16 +85,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const GA_ID: string | undefined = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"];
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
       <head>
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TPDDLQH8" />
+        {GA_ID && <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />}
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
+gtag('js', new Date());${GA_ID ? `
+gtag('set', 'developer_id.dZjgwMW', true);
+gtag('config', ${JSON.stringify(GA_ID)});` : ""}`,
           }}
         />
         <HeadContent />

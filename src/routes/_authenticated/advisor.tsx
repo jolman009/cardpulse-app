@@ -66,7 +66,7 @@ function Advisor() {
           {TABS.map((t) => {
             const n = advice.filter((a) => a.action === t.key).length;
             return (
-              <button key={t.key} onClick={() => setTab(t.key)}
+              <button key={t.key} onClick={() => { setTab(t.key); window.gtag?.("event", "advisor_tab_view", { tab: t.key }); }}
                 className={`rounded-md py-2 font-mono text-[10px] uppercase tracking-wider ${tab === t.key ? "bg-surface text-foreground" : "text-muted-foreground"}`}>
                 {t.label} <span className={t.color}>{n}</span>
               </button>

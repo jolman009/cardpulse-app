@@ -55,6 +55,7 @@ function Scan() {
   async function runIdentify() {
     if (!front) return;
     setBusy("id");
+    window.gtag?.("event", "scan_identify", { has_back: !!back });
     try {
       const r = await identify({ data: { front, back } });
       const { confidence: conf, variations: vars, ...rest } = r;
@@ -96,6 +97,7 @@ function Scan() {
         await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
       }
       await qc.invalidateQueries();
+      window.gtag?.("event", "save_card", { method: confidence != null ? "scan" : "manual", cards: 1 });
       toast.success("Added to vault");
       navigate({ to: "/card/$id", params: { id: data.id } });
     } catch (e) {
