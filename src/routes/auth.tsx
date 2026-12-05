@@ -3,9 +3,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>) => ({
+    next: typeof search["next"] === "string" ? search["next"] : "",
+  }),
   head: () => ({
     meta: [
       { title: "Sign in — Diamond Vault" },
@@ -21,6 +25,9 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next: requestedNext } = Route.useSearch();
+  const hasReturnPath = requestedNext.length > 0;
+  const next = hasReturnPath ? oauthReturnPath(requestedNext) : "/home";
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,15 +40,16 @@ function AuthPage() {
       if (mode === "in") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/home" });
+        navigate({ to: next });
       } else {
+        const emailRedirectTo = hasReturnPath ? new URL(next, window.location.origin).href : window.location.origin;
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo },
         });
         if (error) throw error;
-        if (data.session) navigate({ to: "/home" });
+        if (data.session) navigate({ to: next });
         else toast.success("Check your email to confirm your account.");
       }
     } catch (err) {
@@ -52,10 +60,13 @@ function AuthPage() {
   }
 
   async function google() {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const redirect_uri = next.startsWith("/.lovable/oauth/consent")
+      ? new URL(next, window.location.origin).href
+      : window.location.origin;
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri });
     if (r.error) { toast.error("Google sign-in failed"); return; }
     if (r.redirected) return;
-    navigate({ to: "/home" });
+    navigate({ to: next });
   }
 
   const field = "h-12 w-full rounded-[10px] border border-border bg-surface px-4 text-sm outline-none focus:border-primary";

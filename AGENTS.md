@@ -21,3 +21,4 @@
 - Pre-grade inspections use Claude (Messages surface) via @lovable.dev/ai-gateway in src/lib/inspect.functions.ts; results append to card_inspections and the ROI verdict is computed in code (src/lib/grading.ts) so the fee rule is testable.
 - Vault Advisor recommendations (grade/sell/trade/check first) are computed in code in src/lib/advisor.ts from estimates, latest inspection and latest eBay asking median — deterministic and testable, no extra AI call.
 - Google Analytics 4 loads from the root shell using the connector's public measurement ID; custom GA events (scan_identify, save_card, advisor_tab_view) are called inline via window.gtag?.() in the handlers — no wrapper module.
+- Agent integrations use an OAuth-protected app MCP server with caller-scoped Cloud access; browser-local WebMCP tools stay separate and follow the owning screen's existing controls.
