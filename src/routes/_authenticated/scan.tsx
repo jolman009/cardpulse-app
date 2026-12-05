@@ -97,7 +97,7 @@ function Scan() {
         await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
       }
       await qc.invalidateQueries();
-      window.gtag?.("event", "save_card", { method: confidence != null ? "scan" : "manual", cards: 1 });
+      window.gtag?.("event", "save_card", { method: confidence != null ? "scan" : "manual", cards: 1, has_value: data.estimated_value != null });
       toast.success("Added to vault");
       navigate({ to: "/card/$id", params: { id: data.id } });
     } catch (e) {

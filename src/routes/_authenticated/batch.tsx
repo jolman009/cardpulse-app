@@ -74,6 +74,7 @@ function Batch() {
     if (!ready.length) return;
     setSaving(true);
     let saved = 0;
+    let valued = 0;
     try {
       for (const it of ready) {
         const { confidence: _c, variations: _v, ...r } = it.result!;
@@ -89,8 +90,9 @@ function Batch() {
         if (data.estimated_value != null) await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
         setItems((xs) => xs.filter((x) => x.id !== it.id));
         saved++;
+        if (data.estimated_value != null) valued++;
       }
-      if (saved > 0) window.gtag?.("event", "save_card", { method: "batch", cards: saved });
+      if (saved > 0) window.gtag?.("event", "save_card", { method: "batch", cards: saved, cards_with_value: valued, has_value: valued > 0 });
       toast.success(`Added ${saved} card${saved === 1 ? "" : "s"} to vault`);
       await qc.invalidateQueries();
       navigate({ to: "/vault" });
