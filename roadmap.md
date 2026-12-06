@@ -15,4 +15,4 @@
 - [x] Value freshness dots, Needs refresh filter and batch refresh with review in the Vault
 - [x] Binders & boxes (icon types, many-to-many) + Vault multi-select add/remove
 - [x] Binders view page with multi-select organize panel (Rookies/Team/Graded Slabs quick start)
-- [ ] Agent integrations: OAuth consent, read-only Vault MCP tools and Vault browser tools (needs republish)
+- [x] Agent integrations: OAuth consent, read-only Vault MCP tools and Vault browser tools (live use needs republish)
