@@ -31,8 +31,11 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
       supabase.auth.getUser(),
     ]);
     if (error) throw error;
-    const immediate = data?.redirect_url ?? data?.redirect_to;
-    if (immediate && !data?.client) throw redirect({ href: immediate });
+    if (data && !("client" in data)) {
+      const immediate = redirectTarget(data);
+      if (immediate) throw redirect({ href: immediate });
+      throw new Error("This connection request has already been handled. Start it again from your assistant.");
+    }
     return { details: data, email: userData.user?.email ?? "Your signed-in account" };
   },
   component: Consent,
@@ -47,6 +50,13 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     </main>
   ),
 });
+
+function redirectTarget(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const target = record["redirect_url"] ?? record["redirect_to"];
+  return typeof target === "string" && target ? target : null;
+}
 
 function scopeLabels(details: unknown): string[] {
   const record = (details ?? {}) as Record<string, unknown>;
@@ -81,7 +91,7 @@ function Consent() {
       setError(decisionError.message);
       return;
     }
-    const target = data?.redirect_url ?? data?.redirect_to;
+    const target = redirectTarget(data);
     if (!target) {
       setBusy(false);
       setError("The authorization server did not return a destination. Start the connection again.");

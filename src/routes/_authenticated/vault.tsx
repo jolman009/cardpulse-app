@@ -17,6 +17,8 @@ import { QuickValue } from "@/components/quick-value";
 import { BatchRefresh } from "@/components/batch-refresh";
 import { allValuationsQuery } from "@/lib/cards";
 import { freshnessOf, lastValuedMap, FRESHNESS_CLASS, FRESHNESS_LABEL, type Freshness } from "@/lib/freshness";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 export const Route = createFileRoute("/_authenticated/vault")({
   staticData: { sitemap: false },
@@ -37,6 +39,19 @@ export const Route = createFileRoute("/_authenticated/vault")({
 
 const FILTERS = ["All", "Graded", "Raw", "Unverified", "Needs refresh"] as const;
 const SORTS = { value: "Value", recent: "Recent", year: "Year", player: "Player" } as const;
+const NO_ARGS_SCHEMA = { type: "object", properties: {}, additionalProperties: false };
+const VAULT_VIEW_SCHEMA = {
+  type: "object",
+  properties: {
+    query: { type: "string", description: "Search player, team, set, manufacturer, year or card number." },
+    filter: { type: "string", enum: FILTERS, description: "Which inventory group to show." },
+    sport: { type: "string", enum: ["All", ...SPORTS], description: "Which sport to show." },
+    sort: { type: "string", enum: Object.keys(SORTS), description: "How to order the visible cards." },
+  },
+  additionalProperties: false,
+};
+const READ_UNTRUSTED = { readOnlyHint: true, untrustedContentHint: true };
+type VaultViewArgs = { query?: unknown; filter?: unknown; sport?: unknown; sort?: unknown };
 
 function Vault() {
   const { data: cards } = useSuspenseQuery(cardsQuery);
@@ -74,6 +89,22 @@ function Vault() {
     const saved = window.localStorage.getItem("dv-vault-view");
     if (saved === "grid" || saved === "list") setView(saved);
   }, []);
+  function applyVaultView(args: VaultViewArgs) {
+    if (args.query !== undefined && typeof args.query !== "string") throw new Error("query must be text.");
+    if (args.filter !== undefined && (typeof args.filter !== "string" || !(FILTERS as readonly string[]).includes(args.filter))) {
+      throw new Error(`Unknown filter; expected ${FILTERS.join(", ")}.`);
+    }
+    if (args.sport !== undefined && (typeof args.sport !== "string" || !["All", ...SPORTS].includes(args.sport as "All" | (typeof SPORTS)[number]))) {
+      throw new Error(`Unknown sport; expected ${["All", ...SPORTS].join(", ")}.`);
+    }
+    if (args.sort !== undefined && (typeof args.sort !== "string" || !Object.keys(SORTS).includes(args.sort))) {
+      throw new Error(`Unknown sort; expected ${Object.keys(SORTS).join(", ")}.`);
+    }
+    if (args.query !== undefined) setQ(args.query as string);
+    if (args.filter !== undefined) setFilter(args.filter as (typeof FILTERS)[number]);
+    if (args.sport !== undefined) setSport(args.sport as string);
+    if (args.sort !== undefined) setSort(args.sort as keyof typeof SORTS);
+  }
   const changeView = (v: "grid" | "list") => {
     setView(v);
     window.localStorage.setItem("dv-vault-view", v);
@@ -111,20 +142,44 @@ function Vault() {
   }, [cards, q, filter, sport, sort, fresh, box, inBox]);
   const stale = list.filter((c) => fresh.get(c.id) !== "fresh");
 
+  useWebMCP({
+    name: "list_visible_cards",
+    description: "List the cards currently visible in the Vault, respecting its active search, filters and sort.",
+    inputSchema: NO_ARGS_SCHEMA,
+    annotations: READ_UNTRUSTED,
+    execute: () => runWebMCPTool("list_visible_cards", () => {
+      if (!list.length) return "No cards match the current Vault view.";
+      const lines = list.slice(0, 25).map((card) =>
+        `${card.id}: ${card.player} — ${cardTitle(card)} — ${card.grade ? `${card.grading_company ?? "Graded"} ${card.grade}` : "Raw"} — ${usd(card.estimated_value == null ? null : Number(card.estimated_value))} estimated`,
+      );
+      return `${list.length} card${list.length === 1 ? "" : "s"} shown${list.length > 25 ? "; first 25 listed" : ""}.\n${lines.join("\n")}`;
+    }),
+  });
+
+  useWebMCP({
+    name: "filter_vault",
+    description: "Change the Vault search, inventory filter, sport filter or sort order without modifying any cards.",
+    inputSchema: VAULT_VIEW_SCHEMA,
+    execute: (args: VaultViewArgs) => runWebMCPTool("filter_vault", () => {
+      applyVaultView(args);
+      return "Vault view updated.";
+    }),
+  });
+
   return (
     <AppShell header={<TopBar left="Vault // inventory" right={`${list.length}/${cards.length}`} />}>
       <div className="space-y-3 px-4 pt-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
           <input
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => applyVaultView({ query: e.target.value })}
             placeholder="Search player, team, set…"
             className="h-11 rounded-[10px] border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
           />
           <div className="flex gap-2">
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
+              onChange={(e) => applyVaultView({ sort: e.target.value })}
               className="h-11 rounded-[10px] border border-border bg-surface px-2 font-mono text-[11px] uppercase outline-none"
             >
               {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k} className="bg-background">{v}</option>)}
@@ -153,7 +208,7 @@ function Vault() {
           {FILTERS.map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => applyVaultView({ filter: f })}
               className={`shrink-0 rounded-full border px-3 py-1.5 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
             >
               {f}
@@ -164,7 +219,7 @@ function Vault() {
           {["All", ...SPORTS].map((f) => (
             <button
               key={f}
-              onClick={() => setSport(f)}
+              onClick={() => applyVaultView({ sport: f })}
               className={`shrink-0 rounded-full border px-3 py-1.5 ${sport === f ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}
             >
               {f}

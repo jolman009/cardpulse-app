@@ -7,9 +7,8 @@ import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  validateSearch: (search: Record<string, unknown>) => ({
-    next: typeof search["next"] === "string" ? search["next"] : "",
-  }),
+  validateSearch: (search: Record<string, unknown>) =>
+    typeof search["next"] === "string" ? { next: search["next"] } : {},
   head: () => ({
     meta: [
       { title: "Sign in — Diamond Vault" },
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { next: requestedNext } = Route.useSearch();
+  const { next: requestedNext = "" } = Route.useSearch();
   const hasReturnPath = requestedNext.length > 0;
   const next = hasReturnPath ? oauthReturnPath(requestedNext) : "/home";
   const [mode, setMode] = useState<"in" | "up">("in");
