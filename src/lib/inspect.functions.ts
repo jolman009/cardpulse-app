@@ -10,7 +10,20 @@ export const inspectCard = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ front: z.string().url(), back: z.string().url().nullable(), card: z.string().max(500) }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    // Only the caller's own card photos (signed URLs from our storage) may be sent to the AI.
+    const base = process.env["SUPABASE_URL"];
+    const ownPhoto = (u: string) => {
+      if (!base) return false;
+      try {
+        const url = new URL(u);
+        const origin = new URL(base).origin;
+        return url.origin === origin && url.pathname.startsWith(`/storage/v1/object/sign/card-photos/${context.userId}/`) && !url.pathname.includes("..");
+      } catch {
+        return false;
+      }
+    };
+    if (!ownPhoto(data.front) || (data.back && !ownPhoto(data.back))) throw new Error("Only your saved card photos can be inspected.");
     const { streamMessage, GatewayError } = await import("@lovable.dev/ai-gateway");
     const img = (url: string) => ({ type: "image" as const, source: { type: "url" as const, url } });
     const content = [

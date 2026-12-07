@@ -15,6 +15,13 @@
       "when": 1796122538952,
       "tag": "0001_create_card_inspections",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796633741386,
+      "tag": "0002_guard_authenticated_verification",
+      "breakpoints": true
     }
   ]
 }
