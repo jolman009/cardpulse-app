@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -73,6 +73,9 @@ function AuthPage() {
   return (
     <div className="min-h-screen bg-background grid-bg text-foreground">
       <div className="mx-auto flex min-h-screen max-w-[430px] flex-col justify-center px-5 animate-rise">
+        <Link to="/" className="mb-6 inline-flex min-h-11 items-center self-start text-sm font-semibold text-primary">
+          ← Back to home
+        </Link>
         <p className="label-mono">{mode === "in" ? "CardPulse // Access vault" : "CardPulse // Create vault"}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{mode === "in" ? "Welcome back" : "Start your collection"}</h1>
         <button onClick={google} className="mt-6 h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold">

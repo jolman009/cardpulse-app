@@ -19,3 +19,5 @@
 
 - [x] Rename app branding to CardPulse; retain Vault and Vault Advisor terminology
 - [ ] Publish CardPulse branding to the existing site (needs user action)
+
+- [x] Return sign-out to the expanded landing page and add a sign-in back link; both paths browser-verified

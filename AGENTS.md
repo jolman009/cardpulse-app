@@ -24,3 +24,5 @@
 - Agent integrations use an OAuth-protected app MCP server with caller-scoped Cloud access; browser-local WebMCP tools stay separate and follow the owning screen's existing controls.
 
 - Rebrands change display names and export filenames, not published URLs, OAuth/MCP identifiers or browser storage keys — preserve existing links, connections and preferences.
+
+- Sign-out clears protected query state before ending the session and replaces history with the public landing page; the auth screen links back there to avoid a navigation dead end.
