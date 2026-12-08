@@ -97,7 +97,7 @@ async function drawSlab(card: Card, photo: string | null | undefined): Promise<B
   x.fillText(`${VERIFICATION_LABEL[card.verification].toUpperCase()} · ESTIMATE, NOT A SALE PRICE`, 80, 1262);
   x.textAlign = "right";
   x.fillStyle = C.text; x.font = `700 34px ${sans}`;
-  x.fillText("◆ DIAMOND VAULT", W - 80, 1180);
+  x.fillText("CARDPULSE", W - 80, 1180);
   x.fillStyle = C.mint; x.font = `500 20px ${mono}`;
   x.fillText(APP_URL.replace("https://", ""), W - 80, 1222);
   x.textAlign = "left";
@@ -116,8 +116,8 @@ export function ShareSlab({ card, photoUrl, onClose }: { card: Card; photoUrl: s
     return () => { if (url) URL.revokeObjectURL(url); };
   }, [card, photoUrl]);
 
-  const name = `${(card.player || "card").replace(/\W+/g, "-").toLowerCase()}-diamond-vault.png`;
-  const text = `My ${card.year ?? ""} ${card.player ?? "card"} on Diamond Vault`.replace(/\s+/g, " ");
+  const name = `${(card.player || "card").replace(/\W+/g, "-").toLowerCase()}-cardpulse.png`;
+  const text = `My ${card.year ?? ""} ${card.player ?? "card"} on CardPulse`.replace(/\s+/g, " ");
 
   function save() {
     if (!preview) return;

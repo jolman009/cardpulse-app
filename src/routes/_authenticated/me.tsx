@@ -7,12 +7,12 @@ export const Route = createFileRoute("/_authenticated/me")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Account — Diamond Vault" },
+      { title: "Account — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "description", content: "Manage your Diamond Vault account." },
-      { property: "og:title", content: "Account — Diamond Vault" },
-      { property: "og:description", content: "Your Diamond Vault account settings." },
+      { name: "description", content: "Manage your CardPulse account." },
+      { property: "og:title", content: "Account — CardPulse" },
+      { property: "og:description", content: "Your CardPulse account settings." },
     ],
   }),
   component: Me,

@@ -17,11 +17,11 @@ export const Route = createFileRoute("/_authenticated/binders")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Binders & boxes — Diamond Vault" },
+      { title: "Binders & boxes — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Organize your sports cards into binders, boxes and slab cases." },
-      { property: "og:title", content: "Binders & boxes — Diamond Vault" },
+      { property: "og:title", content: "Binders & boxes — CardPulse" },
       { property: "og:description", content: "Organize your card collection into binders and boxes." },
     ],
   }),

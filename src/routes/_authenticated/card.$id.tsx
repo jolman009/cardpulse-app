@@ -20,11 +20,11 @@ export const Route = createFileRoute("/_authenticated/card/$id")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Card detail — Diamond Vault" },
+      { title: "Card detail — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Card details, verification status and estimated value history." },
-      { property: "og:title", content: "Card detail — Diamond Vault" },
+      { property: "og:title", content: "Card detail — CardPulse" },
       { property: "og:description", content: "Sports card details and value history." },
     ],
   }),

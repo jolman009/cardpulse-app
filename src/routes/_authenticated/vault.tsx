@@ -24,11 +24,11 @@ export const Route = createFileRoute("/_authenticated/vault")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Vault — Diamond Vault" },
+      { title: "Vault — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Search, filter and sort your sports card inventory." },
-      { property: "og:title", content: "Vault — Diamond Vault" },
+      { property: "og:title", content: "Vault — CardPulse" },
       { property: "og:description", content: "Your full sports card inventory." },
     ],
   }),
@@ -115,7 +115,7 @@ function Vault() {
       return;
     }
     const blob = new Blob([cardsToCsv(list)], { type: "text/csv;charset=utf-8" });
-    void deliverFile(blob, `diamond-vault-${new Date().toISOString().slice(0, 10)}.csv`);
+    void deliverFile(blob, `cardpulse-${new Date().toISOString().slice(0, 10)}.csv`);
     toast.success(`Exported ${list.length} card${list.length === 1 ? "" : "s"}`);
   };
 

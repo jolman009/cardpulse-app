@@ -7,9 +7,9 @@ const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-u
 
 export default defineMcp({
   name: "diamond-card-vault",
-  title: "Diamond Card Vault",
+  title: "CardPulse",
   version: "0.1.0",
-  instructions: "Read-only tools for the signed-in user's Diamond Card Vault. Monetary values are estimates, not guaranteed prices.",
+  instructions: "Read-only tools for the signed-in user's CardPulse. Monetary values are estimates, not guaranteed prices.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

@@ -7,11 +7,11 @@ export const Route = createFileRoute("/_authenticated/home")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Dashboard — Diamond Vault" },
+      { title: "Dashboard — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Your collection value, top holdings and recent additions." },
-      { property: "og:title", content: "Dashboard — Diamond Vault" },
+      { property: "og:title", content: "Dashboard — CardPulse" },
       { property: "og:description", content: "Your sports card collection at a glance." },
     ],
   }),
@@ -38,7 +38,7 @@ function Home() {
   const max = Math.max(1, ...bars);
 
   return (
-    <AppShell header={<TopBar left="Vault // live" right={`${cards.length} cards`} sub={<span>Values are <span className="text-primary">AI estimates</span>, not appraisals</span>} />}>
+    <AppShell header={<TopBar left="CardPulse // live" right={`${cards.length} cards`} sub={<span>Values are <span className="text-primary">AI estimates</span>, not appraisals</span>} />}>
       <div className="px-4 pt-5 pb-4 animate-rise">
         <Panel>
           <div className="label-mono">Total value · AI estimate</div>

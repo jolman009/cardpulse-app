@@ -22,3 +22,5 @@
 - Vault Advisor recommendations (grade/sell/trade/check first) are computed in code in src/lib/advisor.ts from estimates, latest inspection and latest eBay asking median — deterministic and testable, no extra AI call.
 - Google Analytics 4 loads from the root shell using the connector's public measurement ID; custom GA events (scan_identify, save_card, advisor_tab_view) are called inline via window.gtag?.() in the handlers — no wrapper module.
 - Agent integrations use an OAuth-protected app MCP server with caller-scoped Cloud access; browser-local WebMCP tools stay separate and follow the owning screen's existing controls.
+
+- Rebrands change display names and export filenames, not published URLs, OAuth/MCP identifiers or browser storage keys — preserve existing links, connections and preferences.

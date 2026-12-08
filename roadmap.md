@@ -16,3 +16,6 @@
 - [x] Binders & boxes (icon types, many-to-many) + Vault multi-select add/remove
 - [x] Binders view page with multi-select organize panel (Rookies/Team/Graded Slabs quick start)
 - [x] Agent integrations: OAuth consent, read-only Vault MCP tools and Vault browser tools (live use needs republish)
+
+- [x] Rename app branding to CardPulse; retain Vault and Vault Advisor terminology
+- [ ] Publish CardPulse branding to the existing site (needs user action)

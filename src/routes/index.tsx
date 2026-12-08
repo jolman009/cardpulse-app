@@ -6,11 +6,11 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Diamond Vault — Scan & value your sports cards" },
+      { title: "CardPulse — Scan & value your sports cards" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Scan sports cards with your phone, organize your collection and track estimated values, eBay asking prices and pre-grade checks." },
-      { property: "og:title", content: "Diamond Vault — Scan & value your sports cards" },
+      { property: "og:title", content: "CardPulse — Scan & value your sports cards" },
       { property: "og:description", content: "Identify, catalog and track your sports card collection from your phone." },
     ],
   }),
@@ -31,7 +31,7 @@ function Landing() {
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-primary animate-live" />
-            <span className="label-mono">Diamond Vault</span>
+            <span className="label-mono">CardPulse</span>
           </div>
           <Link to="/auth" className="text-sm font-semibold text-primary">Sign in</Link>
         </header>
@@ -42,7 +42,7 @@ function Landing() {
             Know what every card<br />you own is <span className="text-primary">worth.</span>
           </h1>
           <p className="mt-5 text-base text-muted-foreground">
-            Snap a photo of a card. Diamond Vault reads the player, year and set, files it in your collection, and keeps an up-to-date value estimate — plus honest advice on what to grade, sell or hold.
+            Snap a photo of a card. CardPulse reads the player, year and set, files it in your collection, and keeps an up-to-date value estimate — plus honest advice on what to grade, sell or hold.
           </p>
           <Link to="/auth" className="mt-7 inline-flex h-12 items-center justify-center rounded-[10px] bg-primary px-6 font-semibold text-primary-foreground">
             Start your vault — free

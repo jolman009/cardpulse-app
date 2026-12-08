@@ -14,9 +14,9 @@ export const Route = createFileRoute("/_authenticated/batch")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Mail Day batch scan — Diamond Vault" },
+      { title: "Mail Day batch scan — CardPulse" },
       { name: "description", content: "Scan a stack of sports cards in one session and add them all to your vault." },
-      { property: "og:title", content: "Mail Day batch scan — Diamond Vault" },
+      { property: "og:title", content: "Mail Day batch scan — CardPulse" },
       { property: "og:description", content: "Rapid multi-card scanning for collectors." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -27,9 +27,9 @@ const signalsQuery = queryOptions({
 export const Route = createFileRoute("/_authenticated/advisor")({
   staticData: { sitemap: false },
   head: () => ({ meta: [
-    { title: "Vault Advisor — Diamond Vault" },
+    { title: "Vault Advisor — CardPulse" },
     { name: "description", content: "Review sports card grading, selling and trading recommendations using estimates and PSA Value fees." },
-    { property: "og:title", content: "Vault Advisor — Diamond Vault" },
+    { property: "og:title", content: "Vault Advisor — CardPulse" },
     { property: "og:description", content: "Review sports card grading, selling and trading recommendations using estimates and PSA Value fees." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

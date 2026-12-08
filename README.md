@@ -1,4 +1,4 @@
-# Diamond Card Vault
+# CardPulse
 
 Implement exactly the screenshot and nothing else
 

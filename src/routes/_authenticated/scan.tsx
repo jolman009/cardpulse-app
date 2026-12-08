@@ -15,11 +15,11 @@ export const Route = createFileRoute("/_authenticated/scan")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Scan a card — Diamond Vault" },
+      { title: "Scan a card — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Photograph a sports card to identify and add it to your vault." },
-      { property: "og:title", content: "Scan a card — Diamond Vault" },
+      { property: "og:title", content: "Scan a card — CardPulse" },
       { property: "og:description", content: "Camera-based sports card identification." },
     ],
   }),

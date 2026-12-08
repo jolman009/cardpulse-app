@@ -11,11 +11,11 @@ export const Route = createFileRoute("/auth")({
     typeof search["next"] === "string" ? { next: search["next"] } : {},
   head: () => ({
     meta: [
-      { title: "Sign in — Diamond Vault" },
+      { title: "Sign in — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "description", content: "Sign in to your Diamond Vault sports card collection." },
-      { property: "og:title", content: "Sign in — Diamond Vault" },
+      { name: "description", content: "Sign in to your CardPulse sports card collection." },
+      { property: "og:title", content: "Sign in — CardPulse" },
       { property: "og:description", content: "Access your sports card vault." },
     ],
   }),
@@ -73,7 +73,7 @@ function AuthPage() {
   return (
     <div className="min-h-screen bg-background grid-bg text-foreground">
       <div className="mx-auto flex min-h-screen max-w-[430px] flex-col justify-center px-5 animate-rise">
-        <p className="label-mono">{mode === "in" ? "Access vault" : "Create vault"}</p>
+        <p className="label-mono">{mode === "in" ? "CardPulse // Access vault" : "CardPulse // Create vault"}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{mode === "in" ? "Welcome back" : "Start your collection"}</h1>
         <button onClick={google} className="mt-6 h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold">
           Continue with Google

@@ -10,10 +10,10 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   }),
   head: () => ({
     meta: [
-      { title: "Connect an assistant — Diamond Vault" },
-      { name: "description", content: "Review and approve an assistant's access to your Diamond Card Vault." },
-      { property: "og:title", content: "Connect an assistant — Diamond Vault" },
-      { property: "og:description", content: "Review and approve an assistant's access to your Diamond Card Vault." },
+      { title: "Connect an assistant — CardPulse" },
+      { name: "description", content: "Review and approve an assistant's access to your CardPulse." },
+      { property: "og:title", content: "Connect an assistant — CardPulse" },
+      { property: "og:description", content: "Review and approve an assistant's access to your CardPulse." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -103,8 +103,8 @@ function Consent() {
   return (
     <main className="min-h-screen bg-background grid-bg px-5 py-8 text-foreground">
       <section className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[430px] flex-col justify-center animate-rise">
-        <p className="label-mono">Diamond Vault // agent access</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight">Connect {clientName} to Diamond Vault</h1>
+        <p className="label-mono">CardPulse // agent access</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight">Connect {clientName} to CardPulse</h1>
         <p className="mt-3 text-sm text-muted-foreground">This lets {clientName} use this app as you.</p>
 
         <div className="mt-6 space-y-4 rounded-[10px] border border-border bg-surface p-4">

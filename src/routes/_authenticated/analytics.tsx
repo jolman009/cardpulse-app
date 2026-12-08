@@ -9,11 +9,11 @@ export const Route = createFileRoute("/_authenticated/analytics")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Analytics — Diamond Vault" },
+      { title: "Analytics — CardPulse" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Explore your collection's value, trends and breakdowns over time." },
-      { property: "og:title", content: "Analytics — Diamond Vault" },
+      { property: "og:title", content: "Analytics — CardPulse" },
       { property: "og:description", content: "Charts of your sports card collection value over time." },
     ],
   }),
