@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { cardTitle, usd, VERIFICATION_LABEL, type Card } from "@/lib/cards";
 
-const APP_URL = "https://diamond-card-vault.lovable.app";
+const APP_URL = "https://cardpulse.app";
 // Canvas output is a standalone image, so brand colors are baked in here.
 const C = { bg: "#0b1418", panel: "#111d22", mint: "#3ff2c0", text: "#e8f4f1", muted: "#7f9a96", line: "#1f3238" };
 

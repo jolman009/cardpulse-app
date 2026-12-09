@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://diamond-card-vault.lovable.app/sitemap.xml
+Sitemap: https://cardpulse.app/sitemap.xml

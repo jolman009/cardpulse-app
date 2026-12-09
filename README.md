@@ -4,7 +4,7 @@ Implement exactly the screenshot and nothing else
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://diamond-card-vault.lovable.app
+**Live app**: https://cardpulse.app
 
 ## Build with Lovable
 

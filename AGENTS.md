@@ -23,6 +23,6 @@
 - Google Analytics 4 loads from the root shell using the connector's public measurement ID; custom GA events (scan_identify, save_card, advisor_tab_view) are called inline via window.gtag?.() in the handlers — no wrapper module.
 - Agent integrations use an OAuth-protected app MCP server with caller-scoped Cloud access; browser-local WebMCP tools stay separate and follow the owning screen's existing controls.
 
-- Rebrands change display names and export filenames, not published URLs, OAuth/MCP identifiers or browser storage keys — preserve existing links, connections and preferences.
+- Rebrands preserve OAuth/MCP identifiers and browser storage keys; explicit domain changes update public share links, sitemap origin and robots sitemap together — keep connections and discovery consistent.
 
 - Sign-out clears protected query state before ending the session and replaces history with the public landing page; the auth screen links back there to avoid a navigation dead end.
