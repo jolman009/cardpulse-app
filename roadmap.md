@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Verify cardpulse.app in Google Search Console, submit its sitemap and inspect homepage indexing (verification tag needs publishing)
 - [x] Light/dark toggle with a saved preference
 - [x] eBay asking-price lookup on card page
 - [x] Add eBay keys and verify access after exemption

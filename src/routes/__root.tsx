@@ -93,6 +93,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
       <head>
+        <meta name="google-site-verification" content="f-hSuXoVsVsiQnA2EcHEwQsNALF3E-lt0Vcs4Y3Jhl0" />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TPDDLQH8" />
         {GA_ID && <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />}
         <script
