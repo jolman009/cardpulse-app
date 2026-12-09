@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { allValuationsQuery, cardsQuery, cardTitle, usd } from "@/lib/cards";
+import { PortfolioReportPanel } from "@/components/portfolio-report";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
   staticData: { sitemap: false },
@@ -222,6 +223,8 @@ function Analytics() {
             </div>
           )}
         </Panel>
+
+        <PortfolioReportPanel cards={cards} />
       </div>
     </AppShell>
   );

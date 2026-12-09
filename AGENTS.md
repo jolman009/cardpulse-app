@@ -27,3 +27,5 @@
 - Rebrands preserve OAuth/MCP identifiers and browser storage keys; explicit domain changes update public share links, sitemap origin and robots sitemap together — keep connections and discovery consistent.
 
 - Sign-out clears protected query state before ending the session and replaces history with the public landing page; the auth screen links back there to avoid a navigation dead end.
+
+- Portfolio report totals are computed in code in src/lib/report.ts and drawn in the browser with pdf-lib (src/lib/report-pdf.ts, loaded on demand); the file is built first and downloaded by a second tap — keeps figures testable and downloads working on phones.

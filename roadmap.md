@@ -23,3 +23,4 @@
 - [ ] Publish CardPulse branding to the existing site (needs user action)
 
 - [x] Return sign-out to the expanded landing page and add a sign-in back link; both paths browser-verified
+- [x] Portfolio PDF report on Analytics (summary, breakdowns, top cards with photos, full inventory; download browser-verified)
