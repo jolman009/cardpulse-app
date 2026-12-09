@@ -5,7 +5,12 @@ import { ThemeToggle } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { cardTitle, usd, VERIFICATION_LABEL } from "@/lib/cards";
 import { containerIcon } from "@/lib/containers";
-import { sharedCollectionQuery, sharedCollectionValue, type SharedCard } from "@/lib/sharing";
+import {
+  PUBLIC_APP_URL,
+  sharedCollectionQuery,
+  sharedCollectionValue,
+  type SharedCard,
+} from "@/lib/sharing";
 
 export const Route = createFileRoute("/collection/$token")({
   staticData: { sitemap: false },
@@ -18,7 +23,8 @@ export const Route = createFileRoute("/collection/$token")({
     const description = loaderData
       ? `Explore ${loaderData.name}: ${loaderData.card_count} sports card${loaderData.card_count === 1 ? "" : "s"} shared on CardPulse.`
       : "This CardPulse collection link is unavailable or sharing has been turned off.";
-    const image = loaderData?.cards.find((card) => card.front_url)?.front_url;
+    const imagePath = loaderData?.cards.find((card) => card.front_url)?.front_url;
+    const image = imagePath ? new URL(imagePath, PUBLIC_APP_URL).toString() : undefined;
     return {
       meta: [
         { title },

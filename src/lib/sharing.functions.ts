@@ -52,30 +52,13 @@ export const getSharedCollection = createServerFn({ method: "GET" })
     if (error) throw new Error("This collection could not be loaded.");
     if (!payload) return null;
     const collection = sharedCollectionSchema.parse(payload);
-    const paths = [
-      ...new Set(collection.cards.flatMap((card) => (card.front_path ? [card.front_path] : []))),
-    ];
-    const photoUrls = new Map<string, string>();
-
-    // Signing private photos is permitted only after the share token has resolved this exact collection.
-    if (paths.length) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: signed, error: signError } = await supabaseAdmin.storage
-        .from("card-photos")
-        .createSignedUrls(paths, 3600);
-      if (signError) throw new Error("Collection photos could not be loaded.");
-      signed.forEach((photo) => {
-        if (photo.path && photo.signedUrl) photoUrls.set(photo.path, photo.signedUrl);
-      });
-    }
-
     return {
       name: collection.name,
       type: collection.type,
       card_count: collection.card_count,
       cards: collection.cards.map(({ front_path, ...card }) => ({
         ...card,
-        front_url: front_path ? (photoUrls.get(front_path) ?? null) : null,
+        front_url: front_path ? `/api/public/shared-photo/${data.token}/${card.id}` : null,
       })),
     };
   });

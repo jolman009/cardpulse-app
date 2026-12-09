@@ -15,7 +15,7 @@
 - [x] Value freshness dots, Needs refresh filter and batch refresh with review in the Vault
 - [x] Binders & boxes (icon types, many-to-many) + Vault multi-select add/remove
 - [x] Binders view page with multi-select organize panel (Rookies/Team/Graded Slabs quick start)
-- [ ] Shareable binder/box links with owner enable/revoke controls and a read-only public page
+- [x] Shareable binder/box links with owner enable/revoke controls and a read-only public page (browser-verified)
 - [x] Agent integrations: OAuth consent, read-only Vault MCP tools and Vault browser tools (live use needs republish)
 
 - [x] Rename app branding to CardPulse; retain Vault and Vault Advisor terminology
