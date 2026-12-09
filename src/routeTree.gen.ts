@@ -23,6 +23,7 @@ import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/h
 import { Route as AuthenticatedMeRouteImport } from './routes/_authenticated/me'
 import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated/scan'
 import { Route as AuthenticatedVaultRouteImport } from './routes/_authenticated/vault'
+import { Route as CollectionTokenRouteImport } from './routes/collection.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedCardIdRouteImport } from './routes/_authenticated/card.$id'
 
@@ -96,6 +97,11 @@ const AuthenticatedVaultRoute = AuthenticatedVaultRouteImport.update({
   path: '/vault',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const CollectionTokenRoute = CollectionTokenRouteImport.update({
+  id: '/collection/$token',
+  path: '/collection/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/me': typeof AuthenticatedMeRoute
   '/scan': typeof AuthenticatedScanRoute
   '/vault': typeof AuthenticatedVaultRoute
+  '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/card/$id': typeof AuthenticatedCardIdRoute
 }
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/me': typeof AuthenticatedMeRoute
   '/scan': typeof AuthenticatedScanRoute
   '/vault': typeof AuthenticatedVaultRoute
+  '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/card/$id': typeof AuthenticatedCardIdRoute
 }
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/_authenticated/me': typeof AuthenticatedMeRoute
   '/_authenticated/scan': typeof AuthenticatedScanRoute
   '/_authenticated/vault': typeof AuthenticatedVaultRoute
+  '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/card/$id': typeof AuthenticatedCardIdRoute
 }
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/scan'
     | '/vault'
+    | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/card/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/scan'
     | '/vault'
+    | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/card/$id'
   id:
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/_authenticated/me'
     | '/_authenticated/scan'
     | '/_authenticated/vault'
+    | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/_authenticated/card/$id'
   fileRoutesById: FileRoutesById
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  CollectionTokenRoute: typeof CollectionTokenRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/collection/$token': {
+      id: '/collection/$token'
+      path: '/collection/$token'
+      fullPath: '/collection/$token'
+      preLoaderRoute: typeof CollectionTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -377,6 +397,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  CollectionTokenRoute: CollectionTokenRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
 }
 export const routeTree = rootRouteImport

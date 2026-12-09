@@ -22,6 +22,13 @@
       "when": 1796633741386,
       "tag": "0002_guard_authenticated_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796836666033,
+      "tag": "0003_shareable_collections",
+      "breakpoints": true
     }
   ]
 }

@@ -22,6 +22,7 @@
 - Vault Advisor recommendations (grade/sell/trade/check first) are computed in code in src/lib/advisor.ts from estimates, latest inspection and latest eBay asking median — deterministic and testable, no extra AI call.
 - Google Analytics 4 loads from the root shell using the connector's public measurement ID; custom GA events (scan_identify, save_card, advisor_tab_view) are called inline via window.gtag?.() in the handlers — no wrapper module.
 - Agent integrations use an OAuth-protected app MCP server with caller-scoped Cloud access; browser-local WebMCP tools stay separate and follow the owning screen's existing controls.
+- Public collection pages use revocable UUID share links and a constrained public projection; private photo signing happens only after token validation, and owner-only card fields never enter the shared payload.
 
 - Rebrands preserve OAuth/MCP identifiers and browser storage keys; explicit domain changes update public share links, sitemap origin and robots sitemap together — keep connections and discovery consistent.
 

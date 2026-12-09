@@ -160,6 +160,39 @@ export type Database = {
         }
         Relationships: []
       }
+      collection_shares: {
+        Row: {
+          container_id: string
+          created_at: string
+          id: string
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          container_id: string
+          created_at?: string
+          id?: string
+          token?: string
+          user_id?: string
+        }
+        Update: {
+          container_id?: string
+          created_at?: string
+          id?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_shares_container_id_fkey"
+            columns: ["container_id"]
+            isOneToOne: true
+            referencedRelation: "containers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       containers: {
         Row: {
           created_at: string
@@ -226,7 +259,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_shared_collection: { Args: { share_token: string }; Returns: Json }
     }
     Enums: {
       container_type: "binder" | "box" | "slab_case" | "collection"
