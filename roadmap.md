@@ -1,4 +1,5 @@
 # Roadmap
+
 - [x] Verify cardpulse.app in Google Search Console, submit its sitemap and inspect homepage indexing (Google reports URL unknown; live test/indexing request must be done in Search Console)
 - [x] Light/dark toggle with a saved preference
 - [x] eBay asking-price lookup on card page
@@ -24,3 +25,4 @@
 
 - [x] Return sign-out to the expanded landing page and add a sign-in back link; both paths browser-verified
 - [x] Portfolio PDF report on Analytics (summary, breakdowns, top cards with photos, full inventory; download browser-verified)
+- [x] CardPulse logo for Google search, browser tabs and Apple touch icons (96px/180px assets and homepage links verified)

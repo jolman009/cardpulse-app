@@ -22,7 +22,10 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <p className="mt-2 text-sm text-muted-foreground">That page isn't in the vault.</p>
-        <Link to="/" className="mt-6 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+        <Link
+          to="/"
+          className="mt-6 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
           Go home
         </Link>
       </div>
@@ -63,16 +66,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0a0f13" },
       { title: "CardPulse — Sports card collection tracker" },
-      { name: "description", content: "Scan, identify and track the value of your sports card collection." },
+      {
+        name: "description",
+        content: "Scan, identify and track the value of your sports card collection.",
+      },
       { property: "og:title", content: "CardPulse — Sports card collection tracker" },
-      { property: "og:description", content: "Scan, identify and track the value of your sports card collection." },
+      {
+        property: "og:description",
+        content: "Scan, identify and track the value of your sports card collection.",
+      },
       { name: "google-site-verification", content: "xuh57fHtLs4cpQEByf8fTND52Dh6-pPY9yfxQGMXh7s" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "96x96" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -87,22 +97,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-const GA_ID: string | undefined = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"];
+const GA_ID: string | undefined = import.meta.env[
+  "VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"
+];
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark">
       <head>
-        <meta name="google-site-verification" content="f-hSuXoVsVsiQnA2EcHEwQsNALF3E-lt0Vcs4Y3Jhl0" />
+        <meta
+          name="google-site-verification"
+          content="f-hSuXoVsVsiQnA2EcHEwQsNALF3E-lt0Vcs4Y3Jhl0"
+        />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TPDDLQH8" />
         {GA_ID && <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />}
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());${GA_ID ? `
+gtag('js', new Date());${
+              GA_ID
+                ? `
 gtag('set', 'developer_id.dZjgwMW', true);
-gtag('config', ${JSON.stringify(GA_ID)});` : ""}`,
+gtag('config', ${JSON.stringify(GA_ID)});`
+                : ""
+            }`,
           }}
         />
         <HeadContent />
@@ -130,8 +149,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-      <Outlet />
-      <Toaster />
+        <Outlet />
+        <Toaster />
       </ThemeProvider>
     </QueryClientProvider>
   );
