@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Plan and launch CardPulse's collector campaign (goal: sign up and save three cards; markets: United States and Canada; awaiting budget and subsequent approvals)
+
 - [x] Verify cardpulse.app in Google Search Console, submit its sitemap and inspect homepage indexing (Google reports URL unknown; live test/indexing request must be done in Search Console)
 - [x] Light/dark toggle with a saved preference
 - [x] eBay asking-price lookup on card page
