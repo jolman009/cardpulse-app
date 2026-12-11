@@ -11,6 +11,7 @@
 
 ## Architecture
 - Header logos use CDN asset pointers; crawler and home-screen icons stay real square files in public with versioned head links to refresh cached branding.
+- Home wordmarks use theme-specific CDN artwork with identical geometry; only Card changes contrast while Pulse retains its original pixels, avoiding whole-logo filters that distort brand colors.
 - Site-wide tracking scripts live immediately inside the root shell head so every page includes them without duplicate page-level tags.
 - Theme state is shared by a root provider, applied through semantic CSS tokens and persisted in browser storage; this keeps every screen consistent without changing card data.
 - Card data is read/written from the browser via the Cloud client under RLS (owner-only); AI calls live in `src/lib/ai.functions.ts` server functions behind `requireSupabaseAuth` — keeps the AI key server-side.
