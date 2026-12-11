@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Extract owner-designed CardPulse logo variants from the brand sheet and replace homepage/browser icons
+
 - [x] Prepare CardPulse's unpaid collector campaign plan and outreach copy (United States and Canada; goal: sign up and save three cards)
 - [ ] Launch collector outreach (awaiting owner-created social accounts, approved copy and community permissions; three-card activation attribution remains unverified)
 
