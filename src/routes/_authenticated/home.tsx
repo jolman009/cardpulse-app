@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { AppShell, Panel, TopBar } from "@/components/app-shell";
+import cardpulseWordmark from "@/assets/cardpulse-header-wordmark.png.asset.json";
 import { allValuationsQuery, cardsQuery, cardTitle, usd, VERIFICATION_LABEL } from "@/lib/cards";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -38,7 +39,7 @@ function Home() {
   const max = Math.max(1, ...bars);
 
   return (
-    <AppShell header={<TopBar left="CardPulse // live" right={`${cards.length} cards`} sub={<span>Values are <span className="text-primary">AI estimates</span>, not appraisals</span>} />}>
+    <AppShell header={<TopBar left={<img src={cardpulseWordmark.url} alt="CardPulse" width="357" height="66" fetchPriority="high" className="h-auto w-[155px] max-w-full" />} right={`${cards.length} cards`} sub={<span>Values are <span className="text-primary">AI estimates</span>, not appraisals</span>} />}>
       <div className="px-4 pt-5 pb-4 animate-rise">
         <Panel>
           <div className="label-mono">Total value · AI estimate</div>
