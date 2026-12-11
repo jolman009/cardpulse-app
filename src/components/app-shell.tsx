@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-provider";
+import cardMask from "@/assets/cardpulse-wordmark-card-mask.png.asset.json";
+import pulseMask from "@/assets/cardpulse-wordmark-pulse-mask.png.asset.json";
 
 const TABS = [
   { to: "/home", label: "Home" },
@@ -40,7 +42,7 @@ export function TopBar({ left, right, sub }: { left: ReactNode; right?: ReactNod
     <div className="sticky top-0 z-30 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-md">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-block size-2.5 shrink-0 rounded-full bg-primary animate-live" />
+          <span className="inline-block size-2.5 shrink-0 rounded-full bg-pulse animate-live" />
           <span className="truncate font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{left}</span>
         </div>
         <div className="flex items-center gap-2">
@@ -50,6 +52,16 @@ export function TopBar({ left, right, sub }: { left: ReactNode; right?: ReactNod
       </div>
       {sub && <div className="mt-2 font-mono text-[11px] text-muted-foreground">{sub}</div>}
     </div>
+  );
+}
+
+export function Wordmark() {
+  const layer = (url: string) => ({ maskImage: `url(${url})`, maskSize: "100% 100%", maskRepeat: "no-repeat" });
+  return (
+    <span role="img" aria-label="CardPulse" className="relative block aspect-[357/66] w-[155px] max-w-full">
+      <span className="absolute inset-0 bg-foreground" style={layer(cardMask.url)} />
+      <span className="absolute inset-0 bg-pulse" style={layer(pulseMask.url)} />
+    </span>
   );
 }
 

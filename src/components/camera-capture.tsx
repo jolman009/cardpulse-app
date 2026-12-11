@@ -80,7 +80,7 @@ export function CameraCapture({
   if (typeof document === "undefined") return null;
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`Capture card ${side}`} className="fixed inset-0 z-50 flex h-dvh flex-col bg-background">
-      <div className="flex shrink-0 items-center justify-between px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] font-mono text-[11px] uppercase text-primary">
+      <div className="flex shrink-0 items-center justify-between px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] font-mono text-[11px] uppercase text-pulse">
         <span>Capture // {side}</span>
         <Button variant="ghost" onClick={onClose} className="text-muted-foreground">Cancel</Button>
       </div>
@@ -88,7 +88,7 @@ export function CameraCapture({
         <video ref={videoRef} playsInline muted onLoadedData={() => setReady(true)} className="absolute inset-0 size-full object-cover" />
         {ready && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <div ref={guideRef} className="aspect-[5/7] w-[min(92vw,calc((100dvh-160px)*5/7))] max-h-[94%] rounded-lg border-2 border-primary" />
+            <div ref={guideRef} className="aspect-[5/7] w-[min(92vw,calc((100dvh-160px)*5/7))] max-h-[94%] rounded-lg border-2 border-pulse" />
           </div>
         )}
         {error && (

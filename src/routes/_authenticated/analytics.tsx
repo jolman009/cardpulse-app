@@ -116,7 +116,7 @@ function Analytics() {
     `rounded-[6px] border px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider ${active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`;
 
   return (
-    <AppShell header={<TopBar left="Analytics" right={`${cards.length} cards`} sub={<span>Values are <span className="text-primary">AI estimates</span>, not appraisals</span>} />}>
+    <AppShell header={<TopBar left="Analytics" right={`${cards.length} cards`} sub={<span>Values are <span className="text-pulse">AI estimates</span>, not appraisals</span>} />}>
       <div className="space-y-4 px-4 pt-5 pb-4 animate-rise">
         <Panel>
           <div className="label-mono">Collection value · AI estimate</div>

@@ -122,7 +122,7 @@ function Scan() {
               <button
                 key={side}
                 onClick={() => setCam(side)}
-                className="relative aspect-[5/7] overflow-hidden rounded-[10px] border border-primary/40 bg-surface"
+                className="relative aspect-[5/7] overflow-hidden rounded-[10px] border border-pulse/50 bg-surface"
               >
                 {img ? (
                   <img src={img} alt={`Card ${side}`} className="absolute inset-0 size-full object-cover" />
@@ -131,11 +131,11 @@ function Scan() {
                     + {side}{side === "back" ? " (optional)" : ""}
                   </span>
                 )}
-                {busy === "id" && <span className="absolute inset-x-2 h-0.5 bg-primary animate-sweep" />}
-                <span className="absolute left-1.5 top-1.5 size-4 rounded-tl-md border-l-2 border-t-2 border-primary" />
-                <span className="absolute right-1.5 top-1.5 size-4 rounded-tr-md border-r-2 border-t-2 border-primary" />
-                <span className="absolute bottom-1.5 left-1.5 size-4 rounded-bl-md border-b-2 border-l-2 border-primary" />
-                <span className="absolute bottom-1.5 right-1.5 size-4 rounded-br-md border-b-2 border-r-2 border-primary" />
+                {busy === "id" && <span className="absolute inset-x-2 h-0.5 bg-pulse animate-sweep" />}
+                <span className="absolute left-1.5 top-1.5 size-4 rounded-tl-md border-l-2 border-t-2 border-pulse" />
+                <span className="absolute right-1.5 top-1.5 size-4 rounded-tr-md border-r-2 border-t-2 border-pulse" />
+                <span className="absolute bottom-1.5 left-1.5 size-4 rounded-bl-md border-b-2 border-l-2 border-pulse" />
+                <span className="absolute bottom-1.5 right-1.5 size-4 rounded-br-md border-b-2 border-r-2 border-pulse" />
               </button>
             );
           })}
