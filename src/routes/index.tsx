@@ -29,9 +29,15 @@ function Landing() {
     <div className="min-h-screen bg-background grid-bg text-foreground">
       <div className="mx-auto max-w-[960px] px-5 py-8">
         <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-primary animate-live" />
-            <span className="label-mono">CardPulse</span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/favicon.png"
+              alt=""
+              width="32"
+              height="32"
+              className="size-8 shrink-0"
+            />
+            <span className="label-mono text-foreground">CardPulse</span>
           </div>
           <Link to="/auth" className="text-sm font-semibold text-primary">Sign in</Link>
         </header>
