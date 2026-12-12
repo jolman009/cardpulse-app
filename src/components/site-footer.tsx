@@ -6,6 +6,7 @@ export function SiteFooter() {
       <nav aria-label="Legal" className="mx-auto flex max-w-[960px] flex-wrap items-center justify-center gap-x-6 gap-y-1">
         <Link to="/terms" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Terms of Service</Link>
         <Link to="/privacy" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Privacy Policy</Link>
+        <Link to="/connect" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Connect your assistant</Link>
       </nav>
       <p className="mt-2 font-mono text-[11px]">CardPulse · Your collection, finally counted.</p>
     </footer>

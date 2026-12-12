@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add a public agent connection guide with runtime MCP URL, copy controls, client-specific connect/refresh steps and shared footer access
+
 - [x] Add public Terms of Service and Privacy Policy drafts with shared footer links
 - [ ] Finalize legal drafts (Jolman Press and jolmanpress@gmail.com confirmed; awaiting owner/legal review)
 
