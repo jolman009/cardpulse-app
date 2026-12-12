@@ -7,6 +7,7 @@ import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { CameraCapture } from "@/components/camera-capture";
 import { PhotoCropper } from "@/components/photo-cropper";
 import { identifyCard, type Identified } from "@/lib/ai.functions";
+import { prepareIdentificationPhotos } from "@/lib/ai-photo";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -58,7 +59,8 @@ function Batch() {
     for (const it of items.filter((x) => x.status === "queued" || x.status === "error")) {
       patch(it.id, { status: "reading", error: undefined });
       try {
-        const r = await identify({ data: { front: it.front, back: it.back } });
+        const photos = await prepareIdentificationPhotos(it.front, it.back);
+        const r = await identify({ data: photos });
         patch(it.id, { status: "done", result: r });
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Identification failed";

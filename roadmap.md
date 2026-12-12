@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Downsample AI-only scan photos in single and batch flows; dimensions, original-photo preservation and browser submissions verified without paid AI calls
+
 - [x] Add a public agent connection guide with runtime MCP URL, copy controls, client-specific connect/refresh steps and shared footer access
 
 - [x] Add public Terms of Service and Privacy Policy drafts with shared footer links

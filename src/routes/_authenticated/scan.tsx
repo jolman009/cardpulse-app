@@ -8,6 +8,7 @@ import { CameraCapture } from "@/components/camera-capture";
 import { PhotoCropper } from "@/components/photo-cropper";
 import { CardForm, type CardDraft } from "@/components/card-form";
 import { identifyCard, type Variation } from "@/lib/ai.functions";
+import { prepareIdentificationPhotos } from "@/lib/ai-photo";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -57,7 +58,8 @@ function Scan() {
     setBusy("id");
     window.gtag?.("event", "scan_identify", { has_back: !!back });
     try {
-      const r = await identify({ data: { front, back } });
+      const photos = await prepareIdentificationPhotos(front, back);
+      const r = await identify({ data: photos });
       const { confidence: conf, variations: vars, ...rest } = r;
       const list = (Array.isArray(vars) ? vars : []).filter((v) => v?.name).slice(0, 4);
       setVariations(list);
