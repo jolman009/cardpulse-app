@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add public Terms of Service and Privacy Policy drafts with shared footer links
+- [ ] Finalize legal drafts (Jolman Press and jolmanpress@gmail.com confirmed; awaiting owner/legal review)
+
 - [x] Extract owner-designed CardPulse logo variants from the brand sheet and replace homepage/browser icons
 
 - [x] Prepare CardPulse's unpaid collector campaign plan and outreach copy (United States and Canada; goal: sign up and save three cards)

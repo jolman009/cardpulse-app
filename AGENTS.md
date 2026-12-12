@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Public legal pages live at /terms and /privacy; the shared footer is rendered once around the root Outlet so legal links remain available on public and signed-in screens without being covered by the bottom tabs.
 - Header logos use CDN asset pointers; crawler and home-screen icons stay real square files in public with versioned head links to refresh cached branding.
 - The Home wordmark is two alpha-mask CDN images (Card, Pulse) filled with semantic color tokens, so it follows the theme and never traps background pixels inside letters.
 - Two accent tokens: primary for value and actions, pulse for live status, scanning and AI-estimate cues; each theme defines its own contrast-safe shade.
