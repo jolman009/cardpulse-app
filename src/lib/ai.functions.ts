@@ -93,11 +93,6 @@ export const estimateValue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.record(z.string(), z.unknown()).parse(d))
   .handler(async ({ data }) => {
-    const text = await callGateway([
-      {
-        type: "input_text",
-        text: `Estimate a rough current market value in USD for this sports card based on general knowledge. Card: ${JSON.stringify(data)}. Reply ONLY JSON: {"estimated_value":number|null,"value_note":string}. value_note: one short sentence on assumptions.`,
-      },
-    ]);
-    return parseJson(text) as { estimated_value: number | null; value_note: string };
+    const { lighterValuation } = await import("./valuation.server");
+    return lighterValuation(data);
   });

@@ -1,6 +1,6 @@
 # Lightweight valuation comparison
 
-GPT-5.4 Mini is available in the authenticated workspace catalog and is not deprecated. It was tested against GPT-6 Astra on three real collection cards, without writing card values or valuation history. The app still uses Astra; the candidate is prepared in `src/lib/valuation.server.ts` but not connected to `estimateValue`.
+GPT-5.4 Mini is available in the authenticated workspace catalog and is not deprecated. It was tested against GPT-6 Astra on three real collection cards, without writing card values or valuation history. After reviewing the differences, the owner approved switching text-only valuations to Mini. `estimateValue` now delegates to `src/lib/valuation.server.ts`; photo identification remains on Astra.
 
 | Card | Astra estimate | Mini estimate | Difference |
 | --- | ---: | ---: | ---: |
@@ -24,7 +24,7 @@ The Parsons baseline reused a December 10 text-only call. Montana and Wembanyama
 
 These are comparisons between AI estimates, not accuracy checks against verified sold prices. The sample contains three raw cards across football and basketball, no graded card, and only one result per model per card. The historical baseline differs in date and response format. Price disagreement does not establish which model is correct.
 
-Recommendation: hold rollout until the owner accepts this trade-off or supplies independently verified comparable sold prices. Do not spend on further AI comparisons without a new request.
+Decision: the owner accepted the sample differences for lower usage and faster estimates and approved the Mini switch. No further paid comparisons are needed for this rollout. Existing saved values are not automatically refreshed; the published site needs a new publish to receive the change.
 
 ## Request references
 
