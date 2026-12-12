@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Compare lightweight text-only valuations on three cards (five new calls, one reused baseline); candidate prepared and tested without changing saved values
+- [ ] Roll out lighter valuations (awaiting owner decision: Micah Parsons $3 vs $8; Joe Montana $200 vs $175; Victor Wembanyama $20 vs $15)
+
 - [x] Downsample AI-only scan photos in single and batch flows; dimensions, original-photo preservation and browser submissions verified without paid AI calls
 
 - [x] Add a public agent connection guide with runtime MCP URL, copy controls, client-specific connect/refresh steps and shared footer access

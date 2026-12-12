@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- The lightweight valuation candidate lives in valuation.server.ts with SDK streaming and validated structured output; keep estimateValue on its existing model until the sample discrepancies are approved, so a cost experiment cannot silently change collection estimates.
 - Single and batch identification use browser-only AI photo copies from src/lib/ai-photo.ts; keep source state for Vault uploads so AI size limits never lower stored photo quality.
 - Agent connection instructions live on the public /connect page linked from the shared footer; derive the MCP URL from the browser origin after hydration so custom domains and previews stay accurate without changing the MCP server.
 - Public legal pages live at /terms and /privacy; the shared footer is rendered once around the root Outlet so legal links remain available on public and signed-in screens without being covered by the bottom tabs.
