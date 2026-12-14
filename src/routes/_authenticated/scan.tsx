@@ -10,6 +10,7 @@ import { CardForm, type CardDraft } from "@/components/card-form";
 import { identifyCard, type Variation } from "@/lib/ai.functions";
 import { prepareIdentificationPhotos } from "@/lib/ai-photo";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
+import { addSavedCardToSportContainer } from "@/lib/containers";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/scan")({
@@ -98,9 +99,11 @@ function Scan() {
       if (data.estimated_value != null) {
         await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
       }
+      const filing = await addSavedCardToSportContainer(data);
       await qc.invalidateQueries();
       window.gtag?.("event", "save_card", { method: confidence != null ? "scan" : "manual", cards: 1, has_value: data.estimated_value != null });
-      toast.success("Added to vault");
+      toast.success(filing.containerName ? `Added to vault and ${filing.containerName}` : "Added to vault");
+      if (filing.warning) toast.warning(filing.warning);
       navigate({ to: "/card/$id", params: { id: data.id } });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Save failed");

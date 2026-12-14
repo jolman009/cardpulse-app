@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Automatically file newly saved Basketball, Football and Baseball cards into their existing sport binder/box; single and batch browser saves, binder counts and filing failure handling verified with intercepted AI responses and writes
+
 - [x] Compare lightweight text-only valuations on three cards (five new calls, one reused baseline); candidate prepared and tested without changing saved values
 - [x] Connect approved Mini text-only valuations for card refresh and batch AI fallback; preserve photo identification and existing saved values
 

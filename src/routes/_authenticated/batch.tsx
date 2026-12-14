@@ -9,6 +9,7 @@ import { PhotoCropper } from "@/components/photo-cropper";
 import { identifyCard, type Identified } from "@/lib/ai.functions";
 import { prepareIdentificationPhotos } from "@/lib/ai-photo";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
+import { addSavedCardToSportContainer } from "@/lib/containers";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/batch")({
@@ -77,6 +78,8 @@ function Batch() {
     setSaving(true);
     let saved = 0;
     let valued = 0;
+    let filed = 0;
+    const filingWarnings = new Set<string>();
     try {
       for (const it of ready) {
         const { confidence: _c, variations: _v, ...r } = it.result!;
@@ -90,18 +93,22 @@ function Batch() {
           .single();
         if (error) throw error;
         if (data.estimated_value != null) await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
+        const filing = await addSavedCardToSportContainer(data);
+        if (filing.containerName) filed++;
+        if (filing.warning) filingWarnings.add(filing.warning);
         setItems((xs) => xs.filter((x) => x.id !== it.id));
         saved++;
         if (data.estimated_value != null) valued++;
       }
       if (saved > 0) window.gtag?.("event", "save_card", { method: "batch", cards: saved, cards_with_value: valued, has_value: valued > 0 });
-      toast.success(`Added ${saved} card${saved === 1 ? "" : "s"} to vault`);
+      toast.success(`Added ${saved} card${saved === 1 ? "" : "s"} to vault${filed ? ` · ${filed} filed by sport` : ""}`);
       await qc.invalidateQueries();
       navigate({ to: "/vault" });
     } catch (e) {
       toast.error(`${saved} saved. ${e instanceof Error ? e.message : "Save failed"}`);
       await qc.invalidateQueries();
     } finally {
+      for (const warning of filingWarnings) toast.warning(warning);
       setSaving(false);
     }
   }

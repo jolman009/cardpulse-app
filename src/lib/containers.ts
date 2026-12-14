@@ -63,3 +63,35 @@ export async function removeCardsFromContainer(containerId: string, cardIds: str
     .in("card_id", cardIds);
   if (error) throw error;
 }
+
+type SportContainer = Pick<Container, "id" | "name" | "type">;
+
+export function findSportContainer(category: string | null, containers: SportContainer[]) {
+  const sport = category?.trim().toLowerCase();
+  if (!sport || !["basketball", "football", "baseball"].includes(sport)) return null;
+  const matches = containers.filter((c) => c.name.trim().toLowerCase() === sport);
+  const binders = matches.filter((c) => c.type === "binder");
+  const candidates = binders.length ? binders : matches.filter((c) => c.type === "box");
+  // Do not guess when a collector has multiple equally suitable containers.
+  return candidates.length === 1 ? candidates[0] ?? null : null;
+}
+
+/** Filing is separate from saving: a failure must never invite a duplicate card save. */
+export async function addSavedCardToSportContainer(card: { id: string; category: string | null }) {
+  const sport = card.category?.trim().toLowerCase();
+  if (!sport || !["basketball", "football", "baseball"].includes(sport)) {
+    return { containerName: null, warning: null };
+  }
+  try {
+    const { data, error } = await supabase.from("containers").select("id,name,type");
+    if (error) throw error;
+    const container = findSportContainer(card.category, data ?? []);
+    if (!container) {
+      return { containerName: null, warning: `Saved to vault. No unique ${card.category?.trim()} binder or box found; add it manually from Binders.` };
+    }
+    await addCardsToContainer(container.id, [card.id]);
+    return { containerName: container.name, warning: null };
+  } catch {
+    return { containerName: null, warning: "Saved to vault, but automatic sport filing failed. Add the card manually from Binders." };
+  }
+}

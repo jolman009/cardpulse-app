@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Single and batch card saves share sport-container matching in src/lib/containers.ts; prefer a unique exact-name binder, fall back to a unique box, and report filing failures separately from completed card saves to prevent duplicates.
 - Text-only estimateValue delegates to valuation.server.ts using the approved lightweight model, SDK streaming and validated structured output; photo identification retains its independent model to avoid changing scan recognition during valuation tuning.
 - Single and batch identification use browser-only AI photo copies from src/lib/ai-photo.ts; keep source state for Vault uploads so AI size limits never lower stored photo quality.
 - Agent connection instructions live on the public /connect page linked from the shared footer; derive the MCP URL from the browser origin after hydration so custom domains and previews stay accurate without changing the MCP server.
