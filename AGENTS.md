@@ -37,3 +37,5 @@
 - Sign-out clears protected query state before ending the session and replaces history with the public landing page; the auth screen links back there to avoid a navigation dead end.
 
 - Portfolio report totals are computed in code in src/lib/report.ts and drawn in the browser with pdf-lib (src/lib/report-pdf.ts, loaded on demand); the file is built first and downloaded by a second tap — keeps figures testable and downloads working on phones.
+
+- Trade Desk math (side totals, spread, balance, cash-to-balance) is computed in code in src/lib/trade.ts; the desk keeps an in-memory draft and never writes card values — keeps deal figures testable and the Vault untouched until a deal is explicitly completed.

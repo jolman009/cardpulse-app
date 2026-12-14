@@ -8,6 +8,7 @@ const TABS = [
   { to: "/home", label: "Home" },
   { to: "/scan", label: "Scan" },
   { to: "/vault", label: "Vault" },
+  { to: "/trade", label: "Trade" },
   { to: "/me", label: "Me" },
 ] as const;
 
@@ -19,7 +20,7 @@ export function AppShell({ children, header }: { children: ReactNode; header?: R
         <main className="flex-1 pb-20">{children}</main>
       </div>
       <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[430px] -translate-x-1/2 border-t border-border bg-background/90 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {TABS.map((t) => (
             <Link
               key={t.to}

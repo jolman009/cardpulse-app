@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Trade Night Companion step 1: Trade Desk deal calculator (Vault picks, their quick-add cards, cash balancing) on a new Trade tab; full deal browser-verified at phone size, nothing saved to the Vault
+- [ ] Trade Night Companion step 2: For Trade tag and privacy Showcase browse view
+- [ ] Trade Night Companion step 3: complete a deal (move traded cards out, add received cards, trade ledger)
+
 - [x] Automatically file newly saved Basketball, Football and Baseball cards into their existing sport binder/box; single and batch browser saves, binder counts and filing failure handling verified with intercepted AI responses and writes
 
 - [x] Compare lightweight text-only valuations on three cards (five new calls, one reused baseline); candidate prepared and tested without changing saved values
