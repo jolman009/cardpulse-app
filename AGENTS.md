@@ -43,3 +43,5 @@
 - The Showcase renders only the projection from src/lib/showcase.ts (showcaseCards), never raw card rows; add a field there deliberately — keeps owner-only details off a screen handed to another collector.
 
 - identifyCard takes an optional `variations` flag (default on); callers that never show parallels, such as batch scan, pass false — avoids paying for discarded AI output.
+
+- Photo identification uses SDK streaming in identification.server.ts with explicit prompt cache mode and no breakpoints; keep that setting on both single and batch requests to avoid unused cache writes.
