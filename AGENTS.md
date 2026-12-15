@@ -39,3 +39,5 @@
 - Portfolio report totals are computed in code in src/lib/report.ts and drawn in the browser with pdf-lib (src/lib/report-pdf.ts, loaded on demand); the file is built first and downloaded by a second tap — keeps figures testable and downloads working on phones.
 
 - Trade Desk math (side totals, spread, balance, cash-to-balance) is computed in code in src/lib/trade.ts; the desk keeps an in-memory draft and never writes card values — keeps deal figures testable and the Vault untouched until a deal is explicitly completed.
+
+- The Showcase renders only the projection from src/lib/showcase.ts (showcaseCards), never raw card rows; add a field there deliberately — keeps owner-only details off a screen handed to another collector.

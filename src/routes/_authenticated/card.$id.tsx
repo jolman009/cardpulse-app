@@ -12,6 +12,7 @@ import { ebayAskingPrice } from "@/lib/ebay.functions";
 import { ShareSlab } from "@/components/share-slab";
 import { Share2 } from "lucide-react";
 import { PreGrade } from "@/components/pre-grade";
+import { setForTrade } from "@/lib/showcase";
 
 const SOURCE_LABEL: Record<string, string> = { ai_estimate: "AI estimate", ebay_asking: "eBay asking price", user: "Your value" };
 import { supabase } from "@/integrations/supabase/client";
@@ -106,6 +107,21 @@ function Detail() {
       toast.success(`eBay median asking price: ${usd(r.median)}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "eBay lookup failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleTrade() {
+    if (!card) return;
+    const on = !card.for_trade;
+    setBusy(true);
+    try {
+      await setForTrade([card.id], on);
+      await qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success(on ? "Marked for trade" : "No longer for trade");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update this card");
     } finally {
       setBusy(false);
     }
@@ -265,6 +281,27 @@ function Detail() {
           </button>
           {sharing && <ShareSlab card={card} photoUrl={frontUrl} onClose={() => setSharing(false)} />}
         </Panel>
+
+        {!editing && (
+          <Panel>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">For trade</div>
+                <p className="text-[12px] text-muted-foreground">{card.for_trade ? "Shown in your Showcase without what you paid or your notes." : "Turn on to show this card in your Showcase."}</p>
+              </div>
+              <button
+                role="switch"
+                aria-checked={card.for_trade}
+                aria-label="For trade"
+                disabled={busy}
+                onClick={toggleTrade}
+                className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors disabled:opacity-40 ${card.for_trade ? "border-primary bg-primary" : "border-border bg-surface2"}`}
+              >
+                <span className={`absolute top-0.5 size-[22px] rounded-full bg-background transition-all ${card.for_trade ? "left-[22px]" : "left-0.5"}`} />
+              </button>
+            </div>
+          </Panel>
+        )}
 
         <PreGrade cardId={card.id} title={`${card.player} ${cardTitle(card)}${card.card_number ? ` #${card.card_number}` : ""}`} frontUrl={frontUrl} backUrl={backUrl} />
 

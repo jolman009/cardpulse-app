@@ -29,6 +29,13 @@
       "when": 1796836666033,
       "tag": "0003_shareable_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797328225278,
+      "tag": "0004_cards_for_trade",
+      "breakpoints": true
     }
   ]
 }

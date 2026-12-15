@@ -93,6 +93,7 @@ export type Database = {
           condition: string | null
           created_at: string
           estimated_value: number | null
+          for_trade: boolean
           front_path: string | null
           grade: string | null
           grading_company: string | null
@@ -118,6 +119,7 @@ export type Database = {
           condition?: string | null
           created_at?: string
           estimated_value?: number | null
+          for_trade?: boolean
           front_path?: string | null
           grade?: string | null
           grading_company?: string | null
@@ -142,6 +144,7 @@ export type Database = {
           condition?: string | null
           created_at?: string
           estimated_value?: number | null
+          for_trade?: boolean
           front_path?: string | null
           grade?: string | null
           grading_company?: string | null

@@ -1,7 +1,7 @@
 import type React from "react";
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Crop, Download, RefreshCw, LayoutGrid, List, Pencil, CheckSquare, FolderPlus, FolderMinus, Settings2, Check } from "lucide-react";
+import { Crop, Download, RefreshCw, LayoutGrid, List, Pencil, CheckSquare, ArrowLeftRight, FolderPlus, FolderMinus, Settings2, Check } from "lucide-react";
 import { ContainerPicker } from "@/components/container-picker";
 import { cardContainersQuery, containersQuery, containerIcon, removeCardsFromContainer } from "@/lib/containers";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { AppShell, TopBar } from "@/components/app-shell";
 import { SPORTS, cardsQuery, cardTitle, usd, useSignedUrl, uploadPhoto, type Card } from "@/lib/cards";
 import { cardsToCsv } from "@/lib/csv";
 import { deliverFile } from "@/lib/download";
+import { setForTrade } from "@/lib/showcase";
 import { QuickValue } from "@/components/quick-value";
 import { BatchRefresh } from "@/components/batch-refresh";
 import { allValuationsQuery } from "@/lib/cards";
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/vault")({
   component: Vault,
 });
 
-const FILTERS = ["All", "Graded", "Raw", "Unverified", "Needs refresh"] as const;
+const FILTERS = ["All", "For trade", "Graded", "Raw", "Unverified", "Needs refresh"] as const;
 const SORTS = { value: "Value", recent: "Recent", year: "Year", player: "Player" } as const;
 const NO_ARGS_SCHEMA = { type: "object", properties: {}, additionalProperties: false };
 const VAULT_VIEW_SCHEMA = {
@@ -78,6 +79,16 @@ function Vault() {
       toast.success(`Removed ${selected.size} card${selected.size === 1 ? "" : "s"}`);
       endSelect();
     } catch (e) { toast.error((e as Error).message); }
+  }
+  const allForTrade = selected.size > 0 && cards.filter((c) => selected.has(c.id)).every((c) => c.for_trade);
+  async function markTrade() {
+    const on = !allForTrade;
+    try {
+      await setForTrade([...selected], on);
+      await qc.invalidateQueries({ queryKey: ["cards"] });
+      toast.success(`${selected.size} card${selected.size === 1 ? "" : "s"} ${on ? "marked for trade" : "no longer for trade"}`);
+      endSelect();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not update your cards."); }
   }
   const [refreshing, setRefreshing] = useState(false);
   const [q, setQ] = useState("");
@@ -128,7 +139,7 @@ function Vault() {
       .filter((c) => box === "all" || inBox.has(c.id))
       .filter((c) => sport === "All" || (c.category ?? "Other") === sport)
       .filter((c) =>
-        filter === "All" ? true : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : filter === "Unverified" ? c.verification === "unverified" : fresh.get(c.id) !== "fresh",
+        filter === "All" ? true : filter === "For trade" ? c.for_trade : filter === "Graded" ? !!c.grade : filter === "Raw" ? !c.grade : filter === "Unverified" ? c.verification === "unverified" : fresh.get(c.id) !== "fresh",
       )
       .sort((a, b) =>
         sort === "value"
@@ -253,6 +264,7 @@ function Vault() {
             </button>
             <div className="ml-auto flex gap-2">
               {box !== "all" && <Button size="sm" variant="secondary" disabled={!selected.size} onClick={removeFromBox}><FolderMinus /> Remove</Button>}
+              <Button size="sm" variant="secondary" disabled={!selected.size} onClick={markTrade}><ArrowLeftRight /> {allForTrade ? "Not for trade" : "For trade"}</Button>
               <Button size="sm" disabled={!selected.size} onClick={() => setPicker("add")}><FolderPlus /> Add to…</Button>
               <Button size="sm" variant="secondary" onClick={endSelect}>Done</Button>
             </div>
@@ -311,6 +323,7 @@ function Tile({ c, f }: { c: Card; f: Freshness }) {
         {url ? <img src={url} alt={c.player} loading="lazy" className="size-full object-contain" /> : (
           <span className="absolute inset-0 grid place-items-center font-mono text-[10px] text-muted-foreground">{c.year ?? "—"}</span>
         )}
+        {c.for_trade && <span className="absolute bottom-1 left-1 rounded-full border border-primary bg-background/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-primary">For trade</span>}
       </div>
       <div className="mt-2 truncate text-[12px] font-semibold">{c.player || "Unknown"}</div>
       <div className="truncate text-[11px] text-muted-foreground">{cardTitle(c)}</div>
@@ -343,6 +356,7 @@ function Row({ c, f }: { c: Card; f: Freshness }) {
           <span className="text-border">|</span>
           <span>{c.grade ? `${c.grading_company ?? ""} ${c.grade}` : "Raw"}</span>
           {c.verification === "graded" && <span className="text-primary">✓</span>}
+          {c.for_trade && <><span className="text-border">|</span><span className="text-primary">For trade</span></>}
         </div>
       </div>
       <div className="shrink-0 text-right font-mono text-[10px]">

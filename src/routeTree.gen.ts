@@ -25,6 +25,7 @@ import { Route as AuthenticatedBindersRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedMeRouteImport } from './routes/_authenticated/me'
 import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated/scan'
+import { Route as AuthenticatedShowcaseRouteImport } from './routes/_authenticated/showcase'
 import { Route as AuthenticatedTradeRouteImport } from './routes/_authenticated/trade'
 import { Route as AuthenticatedVaultRouteImport } from './routes/_authenticated/vault'
 import { Route as CollectionTokenRouteImport } from './routes/collection.$token'
@@ -112,6 +113,11 @@ const AuthenticatedScanRoute = AuthenticatedScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShowcaseRoute = AuthenticatedShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTradeRoute = AuthenticatedTradeRouteImport.update({
   id: '/trade',
   path: '/trade',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof AuthenticatedHomeRoute
   '/me': typeof AuthenticatedMeRoute
   '/scan': typeof AuthenticatedScanRoute
+  '/showcase': typeof AuthenticatedShowcaseRoute
   '/trade': typeof AuthenticatedTradeRoute
   '/vault': typeof AuthenticatedVaultRoute
   '/collection/$token': typeof CollectionTokenRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/home': typeof AuthenticatedHomeRoute
   '/me': typeof AuthenticatedMeRoute
   '/scan': typeof AuthenticatedScanRoute
+  '/showcase': typeof AuthenticatedShowcaseRoute
   '/trade': typeof AuthenticatedTradeRoute
   '/vault': typeof AuthenticatedVaultRoute
   '/collection/$token': typeof CollectionTokenRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/me': typeof AuthenticatedMeRoute
   '/_authenticated/scan': typeof AuthenticatedScanRoute
+  '/_authenticated/showcase': typeof AuthenticatedShowcaseRoute
   '/_authenticated/trade': typeof AuthenticatedTradeRoute
   '/_authenticated/vault': typeof AuthenticatedVaultRoute
   '/collection/$token': typeof CollectionTokenRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/me'
     | '/scan'
+    | '/showcase'
     | '/trade'
     | '/vault'
     | '/collection/$token'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/me'
     | '/scan'
+    | '/showcase'
     | '/trade'
     | '/vault'
     | '/collection/$token'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/_authenticated/home'
     | '/_authenticated/me'
     | '/_authenticated/scan'
+    | '/_authenticated/showcase'
     | '/_authenticated/trade'
     | '/_authenticated/vault'
     | '/collection/$token'
@@ -417,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedScanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/showcase': {
+      id: '/_authenticated/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof AuthenticatedShowcaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/trade': {
       id: '/_authenticated/trade'
       path: '/trade'
@@ -470,6 +489,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedMeRoute: typeof AuthenticatedMeRoute
   AuthenticatedScanRoute: typeof AuthenticatedScanRoute
+  AuthenticatedShowcaseRoute: typeof AuthenticatedShowcaseRoute
   AuthenticatedTradeRoute: typeof AuthenticatedTradeRoute
   AuthenticatedVaultRoute: typeof AuthenticatedVaultRoute
   AuthenticatedCardIdRoute: typeof AuthenticatedCardIdRoute
@@ -483,6 +503,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedMeRoute: AuthenticatedMeRoute,
   AuthenticatedScanRoute: AuthenticatedScanRoute,
+  AuthenticatedShowcaseRoute: AuthenticatedShowcaseRoute,
   AuthenticatedTradeRoute: AuthenticatedTradeRoute,
   AuthenticatedVaultRoute: AuthenticatedVaultRoute,
   AuthenticatedCardIdRoute: AuthenticatedCardIdRoute,

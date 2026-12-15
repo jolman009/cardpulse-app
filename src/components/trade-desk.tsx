@@ -198,11 +198,14 @@ function Side(p: {
 function VaultPicker({ cards, onClose, onAdd }: { cards: Card[]; onClose: () => void; onAdd: (cards: Card[]) => void }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
+  const anyForTrade = cards.some((c) => c.for_trade);
+  const [onlyTrade, setOnlyTrade] = useState(false);
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return cards;
-    return cards.filter((c) => [c.player, c.team, c.year, c.set_name, c.manufacturer, c.card_number].some((f) => String(f ?? "").toLowerCase().includes(t)));
-  }, [cards, q]);
+    const pool = onlyTrade ? cards.filter((c) => c.for_trade) : cards;
+    if (!t) return pool;
+    return pool.filter((c) => [c.player, c.team, c.year, c.set_name, c.manufacturer, c.card_number].some((f) => String(f ?? "").toLowerCase().includes(t)));
+  }, [cards, q, onlyTrade]);
   const toggle = (id: string) =>
     setSel((s) => {
       const n = new Set(s);
@@ -221,6 +224,11 @@ function VaultPicker({ cards, onClose, onAdd }: { cards: Card[]; onClose: () => 
           <Search className="size-4 text-muted-foreground" />
           <input aria-label="Search your Vault" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search player, team, year, set…" className="min-w-0 flex-1 bg-transparent text-sm outline-hidden" />
         </label>
+        {anyForTrade && (
+          <button aria-pressed={onlyTrade} onClick={() => setOnlyTrade((v) => !v)} className={`shrink-0 self-start rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase ${onlyTrade ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>
+            For trade only
+          </button>
+        )}
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {shown.length === 0 && <p className="py-6 text-center font-mono text-xs text-muted-foreground">{cards.length === 0 ? "No more Vault cards to add." : "No cards match."}</p>}
           {shown.map((c) => {
