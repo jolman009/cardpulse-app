@@ -61,7 +61,7 @@ function Batch() {
       patch(it.id, { status: "reading", error: undefined });
       try {
         const photos = await prepareIdentificationPhotos(it.front, it.back);
-        const r = await identify({ data: photos });
+        const r = await identify({ data: { ...photos, variations: false } });
         patch(it.id, { status: "done", result: r });
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Identification failed";

@@ -41,3 +41,5 @@
 - Trade Desk math (side totals, spread, balance, cash-to-balance) is computed in code in src/lib/trade.ts; the desk keeps an in-memory draft and never writes card values — keeps deal figures testable and the Vault untouched until a deal is explicitly completed.
 
 - The Showcase renders only the projection from src/lib/showcase.ts (showcaseCards), never raw card rows; add a field there deliberately — keeps owner-only details off a screen handed to another collector.
+
+- identifyCard takes an optional `variations` flag (default on); callers that never show parallels, such as batch scan, pass false — avoids paying for discarded AI output.

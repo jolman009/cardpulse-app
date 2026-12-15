@@ -38,4 +38,20 @@ describe("approved valuation model routing", () => {
       expect(mocks.valuation).not.toHaveBeenCalled();
     } finally { vi.unstubAllEnvs(); }
   });
+  it("asks for parallels on single scans but not on batch scans", async () => {
+    vi.stubEnv("LOVABLE_API_KEY", "unit-test-only");
+    const reply = () => new Response('data: {"type":"response.output_text.delta","delta":"{\\"player\\":\\"Sample\\"}"}\n\n');
+    const fetch = vi.fn().mockImplementation(async () => reply());
+    vi.stubGlobal("fetch", fetch);
+    const prompt = (call: number) => JSON.parse(fetch.mock.calls[call]?.[1].body).input[0].content[0].text as string;
+    try {
+      await identifyCard({ data: { front: "data:image/jpeg;base64,example", back: null } });
+      await identifyCard({ data: { front: "data:image/jpeg;base64,example", back: null, variations: false } });
+      expect(prompt(0)).toContain('"variations":[');
+      expect(prompt(0)).toContain("3-4 most probable parallels");
+      expect(prompt(1)).not.toMatch(/variations|parallels\/variations/);
+      expect(prompt(1)).toContain('"confidence":number}.');
+      expect(prompt(1)).toContain("set_name must NOT include the parallel name.");
+    } finally { vi.unstubAllEnvs(); }
+  });
 });
