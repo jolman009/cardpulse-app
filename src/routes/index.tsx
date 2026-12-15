@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import cardpulseLogo from "@/assets/cardpulse-horizontal.png.asset.json";
+import { LandingLockup } from "@/components/brand-lockup";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -31,14 +31,7 @@ function Landing() {
       <div className="mx-auto max-w-[960px] px-5 py-8">
         <header className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <img
-              src={cardpulseLogo.url}
-              alt="CardPulse.app"
-              width="655"
-              height="198"
-              fetchPriority="high"
-              className="h-auto w-[210px] max-w-full sm:w-[260px]"
-            />
+            <LandingLockup className="w-[210px] sm:w-[260px]" />
           </div>
           <Link to="/auth" className="shrink-0 text-sm font-semibold text-primary">Sign in</Link>
         </header>

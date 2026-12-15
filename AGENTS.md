@@ -16,7 +16,7 @@
 - Agent connection instructions live on the public /connect page linked from the shared footer; derive the MCP URL from the browser origin after hydration so custom domains and previews stay accurate without changing the MCP server.
 - Public legal pages live at /terms and /privacy; the shared footer is rendered once around the root Outlet so legal links remain available on public and signed-in screens without being covered by the bottom tabs.
 - Header logos use CDN asset pointers; crawler and home-screen icons stay real square files in public with versioned head links to refresh cached branding.
-- The Home wordmark is two alpha-mask CDN images (Card, Pulse) filled with semantic color tokens, so it follows the theme and never traps background pixels inside letters.
+- The Home wordmark and the landing lockup are alpha-mask CDN images (Card, Pulse) filled with semantic color tokens, so they follow the theme and never trap background pixels inside letters.
 - Two accent tokens: primary for value and actions, pulse for live status, scanning and AI-estimate cues; each theme defines its own contrast-safe shade.
 - Site-wide tracking scripts live immediately inside the root shell head so every page includes them without duplicate page-level tags.
 - Theme state is shared by a root provider, applied through semantic CSS tokens and persisted in browser storage; this keeps every screen consistent without changing card data.
