@@ -1,14 +1,30 @@
+import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/supabase-auth";
-import { space } from "@/lib/theme";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
+
+function Row({ label, destructive, onPress }: { label: string; destructive?: boolean; onPress: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[52px] flex-row items-center gap-item px-4 py-3 active:bg-secondary">
+      <Text className={destructive ? "flex-1 text-[17px] leading-[22px] text-destructive" : "flex-1 text-[17px] leading-[22px] text-foreground"}>
+        {label}
+      </Text>
+      <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={colors.mutedForeground} />
+    </Pressable>
+  );
+}
 
 export default function MeScreen() {
+  const router = useRouter();
   const { session } = useSession();
   const clearance = useTabBarClearance();
   const [leaving, setLeaving] = useState(false);
@@ -33,6 +49,12 @@ export default function MeScreen() {
         <Button variant="tinted" disabled={leaving} onPress={() => void leave()}>
           Sign out
         </Button>
+      </View>
+
+      <View className="mt-group overflow-hidden rounded-control border-hairline border-foreground/10 bg-card">
+        <Row label="Privacy policy" onPress={() => router.push("/privacy")} />
+        <View className="ml-4 h-hairline bg-foreground/10" />
+        <Row label="Delete account" destructive onPress={() => router.push("/me/delete-account")} />
       </View>
     </ScrollView>
   );

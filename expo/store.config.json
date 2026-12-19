@@ -18,7 +18,8 @@
           "photo",
           "catalog"
         ],
-        "promoText": ""
+        "promoText": "",
+        "privacyPolicyUrl": "https://cardpulse.app/privacy"
       }
     }
   },

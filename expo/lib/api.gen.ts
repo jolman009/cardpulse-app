@@ -34,6 +34,14 @@ export function createCard(input: CreateCardInput): Promise<CreateCardOutput> {
   return api.post<CreateCardOutput>(`/api/public/cards`, input);
 }
 
+export interface DeleteAccountOutput {
+  deleted: boolean;
+}
+/** Permanently deletes the signed-in collector's account, cards, photos, value history, binders and share links. */
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
 export interface GetVaultSummaryOutput {
   cardCount: number;
   valuedCount: number;

@@ -51,7 +51,8 @@
 - [x] CardPulse logo for Google search, browser tabs and Apple touch icons (96px/180px assets and homepage links verified)
 - [x] Phone app (iPhone and Android): shared CardPulse sign-in (email and Google) and a Vault screen with the collection estimate and saved cards; checked in Quick view in both themes against the local backend
 - [ ] Phone app: confirm sign-in and the Vault on an Android emulator, then on iPhone (Quick view only so far)
-- [ ] Phone app before store submission: in-app account deletion, Sign in with Apple beside Google (needs the owner's Apple credentials), a CardPulse app icon and a privacy screen
+- [x] Phone app: in-app account deletion (Me → Delete account) and a privacy policy screen linked from sign-in and Me; deletion run end to end in Quick view with a temporary test collector
+- [ ] Phone app before store submission: publish so deletion and the updated privacy page are live, enter the privacy and deletion web addresses in Play Console, Sign in with Apple beside Google (needs the owner's Apple credentials) and a CardPulse app icon
 
 - [x] Phone app: bottom tabs (Home, Scan, Vault, Trade, Me) with Home summary and account screen
 - [x] Phone app: Vault search, status and sport filters, binder/box selection, sorting and grid/list view

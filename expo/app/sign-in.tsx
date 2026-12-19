@@ -1,6 +1,6 @@
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, type TextInputInstance, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GoogleButton } from "@/components/google-button";
@@ -14,6 +14,7 @@ import { space } from "@/lib/theme";
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { session } = useSession();
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
@@ -113,6 +114,19 @@ export default function SignInScreen() {
 
         <View className="mt-group">
           <GoogleButton onPress={google} disabled={busy} />
+        </View>
+
+        <View className="mt-group items-center">
+          <Text className="text-center text-[13px] leading-[18px] text-muted-foreground">
+            Signing in means your collection is handled as our privacy policy describes.
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push("/privacy")}
+            className="min-h-[44px] min-w-[44px] items-center justify-center px-4 active:opacity-70"
+          >
+            <Text className="font-medium text-[15px] leading-[20px] text-primary">Privacy policy</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

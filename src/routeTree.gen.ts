@@ -31,6 +31,7 @@ import { Route as AuthenticatedVaultRouteImport } from './routes/_authenticated/
 import { Route as CollectionTokenRouteImport } from './routes/collection.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedCardIdRouteImport } from './routes/_authenticated/card.$id'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicCardsRouteImport } from './routes/api/public/cards'
 import { Route as ApiPublicContainersRouteImport } from './routes/api/public/containers'
 import { Route as ApiPublicScanIdentifyRouteImport } from './routes/api/public/scan-identify'
@@ -148,6 +149,11 @@ const AuthenticatedCardIdRoute = AuthenticatedCardIdRouteImport.update({
   path: '/card/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCardsRoute = ApiPublicCardsRouteImport.update({
   id: '/api/public/cards',
   path: '/api/public/cards',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/card/$id': typeof AuthenticatedCardIdRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/cards': typeof ApiPublicCardsRoute
   '/api/public/containers': typeof ApiPublicContainersRoute
   '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByTo {
   '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/card/$id': typeof AuthenticatedCardIdRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/cards': typeof ApiPublicCardsRoute
   '/api/public/containers': typeof ApiPublicContainersRoute
   '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/card/$id': typeof AuthenticatedCardIdRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/cards': typeof ApiPublicCardsRoute
   '/api/public/containers': typeof ApiPublicContainersRoute
   '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/card/$id'
+    | '/api/public/account'
     | '/api/public/cards'
     | '/api/public/containers'
     | '/api/public/scan-identify'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/card/$id'
+    | '/api/public/account'
     | '/api/public/cards'
     | '/api/public/containers'
     | '/api/public/scan-identify'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/_authenticated/card/$id'
+    | '/api/public/account'
     | '/api/public/cards'
     | '/api/public/containers'
     | '/api/public/scan-identify'
@@ -372,6 +384,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CollectionTokenRoute: typeof CollectionTokenRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicCardsRoute: typeof ApiPublicCardsRoute
   ApiPublicContainersRoute: typeof ApiPublicContainersRoute
   ApiPublicScanIdentifyRoute: typeof ApiPublicScanIdentifyRoute
@@ -536,6 +549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCardIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cards': {
       id: '/api/public/cards'
       path: '/api/public/cards'
@@ -625,6 +645,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   CollectionTokenRoute: CollectionTokenRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicCardsRoute: ApiPublicCardsRoute,
   ApiPublicContainersRoute: ApiPublicContainersRoute,
   ApiPublicScanIdentifyRoute: ApiPublicScanIdentifyRoute,
