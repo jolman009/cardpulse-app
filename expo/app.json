@@ -39,7 +39,8 @@
       "package": "app.cardpulse.vw9k8h",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png"
-      }
+      },
+      "versionCode": 2
     }
   }
 }
