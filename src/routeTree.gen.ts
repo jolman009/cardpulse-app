@@ -38,6 +38,8 @@ import { Route as ApiPublicScanIdentifyRouteImport } from './routes/api/public/s
 import { Route as ApiPublicVaultSummaryRouteImport } from './routes/api/public/vault-summary'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicCardsIdRouteImport } from './routes/api/public/cards.$id'
+import { Route as ApiPublicCardsIdEbayRouteImport } from './routes/api/public/cards.$id.ebay'
+import { Route as ApiPublicCardsIdEstimateRouteImport } from './routes/api/public/cards.$id.estimate'
 import { Route as ApiPublicSharedPhotoTokenCardIdRouteImport } from './routes/api/public/shared-photo.$token.$cardId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -185,6 +187,17 @@ const ApiPublicCardsIdRoute = ApiPublicCardsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicCardsRoute,
 } as any)
+const ApiPublicCardsIdEbayRoute = ApiPublicCardsIdEbayRouteImport.update({
+  id: '/ebay',
+  path: '/ebay',
+  getParentRoute: () => ApiPublicCardsIdRoute,
+} as any)
+const ApiPublicCardsIdEstimateRoute =
+  ApiPublicCardsIdEstimateRouteImport.update({
+    id: '/estimate',
+    path: '/estimate',
+    getParentRoute: () => ApiPublicCardsIdRoute,
+  } as any)
 const ApiPublicSharedPhotoTokenCardIdRoute =
   ApiPublicSharedPhotoTokenCardIdRouteImport.update({
     id: '/api/public/shared-photo/$token/$cardId',
@@ -220,7 +233,9 @@ export interface FileRoutesByFullPath {
   '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
   '/api/public/vault-summary': typeof ApiPublicVaultSummaryRoute
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/cards/$id': typeof ApiPublicCardsIdRoute
+  '/api/public/cards/$id': typeof ApiPublicCardsIdRouteWithChildren
+  '/api/public/cards/$id/ebay': typeof ApiPublicCardsIdEbayRoute
+  '/api/public/cards/$id/estimate': typeof ApiPublicCardsIdEstimateRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 export interface FileRoutesByTo {
@@ -251,7 +266,9 @@ export interface FileRoutesByTo {
   '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
   '/api/public/vault-summary': typeof ApiPublicVaultSummaryRoute
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/cards/$id': typeof ApiPublicCardsIdRoute
+  '/api/public/cards/$id': typeof ApiPublicCardsIdRouteWithChildren
+  '/api/public/cards/$id/ebay': typeof ApiPublicCardsIdEbayRoute
+  '/api/public/cards/$id/estimate': typeof ApiPublicCardsIdEstimateRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 export interface FileRoutesById {
@@ -284,7 +301,9 @@ export interface FileRoutesById {
   '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
   '/api/public/vault-summary': typeof ApiPublicVaultSummaryRoute
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/cards/$id': typeof ApiPublicCardsIdRoute
+  '/api/public/cards/$id': typeof ApiPublicCardsIdRouteWithChildren
+  '/api/public/cards/$id/ebay': typeof ApiPublicCardsIdEbayRoute
+  '/api/public/cards/$id/estimate': typeof ApiPublicCardsIdEstimateRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 export interface FileRouteTypes {
@@ -318,6 +337,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-summary'
     | '/api/public/version'
     | '/api/public/cards/$id'
+    | '/api/public/cards/$id/ebay'
+    | '/api/public/cards/$id/estimate'
     | '/api/public/shared-photo/$token/$cardId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -349,6 +370,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-summary'
     | '/api/public/version'
     | '/api/public/cards/$id'
+    | '/api/public/cards/$id/ebay'
+    | '/api/public/cards/$id/estimate'
     | '/api/public/shared-photo/$token/$cardId'
   id:
     | '__root__'
@@ -381,6 +404,8 @@ export interface FileRouteTypes {
     | '/api/public/vault-summary'
     | '/api/public/version'
     | '/api/public/cards/$id'
+    | '/api/public/cards/$id/ebay'
+    | '/api/public/cards/$id/estimate'
     | '/api/public/shared-photo/$token/$cardId'
   fileRoutesById: FileRoutesById
 }
@@ -610,6 +635,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCardsIdRouteImport
       parentRoute: typeof ApiPublicCardsRoute
     }
+    '/api/public/cards/$id/ebay': {
+      id: '/api/public/cards/$id/ebay'
+      path: '/ebay'
+      fullPath: '/api/public/cards/$id/ebay'
+      preLoaderRoute: typeof ApiPublicCardsIdEbayRouteImport
+      parentRoute: typeof ApiPublicCardsIdRoute
+    }
+    '/api/public/cards/$id/estimate': {
+      id: '/api/public/cards/$id/estimate'
+      path: '/estimate'
+      fullPath: '/api/public/cards/$id/estimate'
+      preLoaderRoute: typeof ApiPublicCardsIdEstimateRouteImport
+      parentRoute: typeof ApiPublicCardsIdRoute
+    }
     '/api/public/shared-photo/$token/$cardId': {
       id: '/api/public/shared-photo/$token/$cardId'
       path: '/api/public/shared-photo/$token/$cardId'
@@ -651,12 +690,25 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicCardsIdRouteChildren {
+  ApiPublicCardsIdEbayRoute: typeof ApiPublicCardsIdEbayRoute
+  ApiPublicCardsIdEstimateRoute: typeof ApiPublicCardsIdEstimateRoute
+}
+
+const ApiPublicCardsIdRouteChildren: ApiPublicCardsIdRouteChildren = {
+  ApiPublicCardsIdEbayRoute: ApiPublicCardsIdEbayRoute,
+  ApiPublicCardsIdEstimateRoute: ApiPublicCardsIdEstimateRoute,
+}
+
+const ApiPublicCardsIdRouteWithChildren =
+  ApiPublicCardsIdRoute._addFileChildren(ApiPublicCardsIdRouteChildren)
+
 interface ApiPublicCardsRouteChildren {
-  ApiPublicCardsIdRoute: typeof ApiPublicCardsIdRoute
+  ApiPublicCardsIdRoute: typeof ApiPublicCardsIdRouteWithChildren
 }
 
 const ApiPublicCardsRouteChildren: ApiPublicCardsRouteChildren = {
-  ApiPublicCardsIdRoute: ApiPublicCardsIdRoute,
+  ApiPublicCardsIdRoute: ApiPublicCardsIdRouteWithChildren,
 }
 
 const ApiPublicCardsRouteWithChildren = ApiPublicCardsRoute._addFileChildren(

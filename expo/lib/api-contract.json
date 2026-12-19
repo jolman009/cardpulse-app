@@ -3,6 +3,310 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "checkCardEbayPrices",
+      "method": "POST",
+      "path": "/api/public/cards/$id/ebay",
+      "file": "src/routes/api/public/cards.$id.ebay.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "player": {
+                "type": "string"
+              },
+              "team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "year": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "manufacturer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "setName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cardNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "condition": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "gradingCompany": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "grade": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "certNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verificationLabel": {
+                "type": "string"
+              },
+              "forTrade": {
+                "type": "boolean"
+              },
+              "purchasePrice": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "estimatedValue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "valueSourceLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "valueNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "frontPhotoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "backPhotoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "containers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "valueHistory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "sourceLabel": {
+                      "type": "string"
+                    },
+                    "recordedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "sourceLabel",
+                    "recordedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "player",
+              "team",
+              "year",
+              "manufacturer",
+              "setName",
+              "cardNumber",
+              "category",
+              "condition",
+              "gradingCompany",
+              "grade",
+              "certNumber",
+              "verificationLabel",
+              "forTrade",
+              "purchasePrice",
+              "estimatedValue",
+              "valueSourceLabel",
+              "valueNote",
+              "notes",
+              "frontPhotoUrl",
+              "backPhotoUrl",
+              "containers",
+              "valueHistory",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "median": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "count": {
+            "type": "number"
+          },
+          "searchUrl": {
+            "type": "string"
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "condition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "price",
+                "url",
+                "condition"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "card",
+          "note",
+          "median",
+          "low",
+          "high",
+          "count",
+          "searchUrl",
+          "listings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createCard",
       "method": "POST",
       "path": "/api/public/cards",
@@ -900,6 +1204,649 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "refreshCardEstimate",
+      "method": "POST",
+      "path": "/api/public/cards/$id/estimate",
+      "file": "src/routes/api/public/cards.$id.estimate.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "player": {
+                "type": "string"
+              },
+              "team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "year": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "manufacturer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "setName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cardNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "condition": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "gradingCompany": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "grade": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "certNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verificationLabel": {
+                "type": "string"
+              },
+              "forTrade": {
+                "type": "boolean"
+              },
+              "purchasePrice": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "estimatedValue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "valueSourceLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "valueNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "frontPhotoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "backPhotoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "containers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "valueHistory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "sourceLabel": {
+                      "type": "string"
+                    },
+                    "recordedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "sourceLabel",
+                    "recordedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "player",
+              "team",
+              "year",
+              "manufacturer",
+              "setName",
+              "cardNumber",
+              "category",
+              "condition",
+              "gradingCompany",
+              "grade",
+              "certNumber",
+              "verificationLabel",
+              "forTrade",
+              "purchasePrice",
+              "estimatedValue",
+              "valueSourceLabel",
+              "valueNote",
+              "notes",
+              "frontPhotoUrl",
+              "backPhotoUrl",
+              "containers",
+              "valueHistory",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "card",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateCard",
+      "method": "PATCH",
+      "path": "/api/public/cards/$id",
+      "file": "src/routes/api/public/cards.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1800,
+                "maximum": 2100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cardNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradingCompany": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Baseball",
+                  "Basketball",
+                  "Football",
+                  "Hockey",
+                  "Soccer",
+                  "Other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purchasePrice": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimatedValue": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forTrade": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "player": {
+                "type": "string"
+              },
+              "team": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "year": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "manufacturer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "setName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cardNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "condition": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "gradingCompany": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "grade": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "certNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verificationLabel": {
+                "type": "string"
+              },
+              "forTrade": {
+                "type": "boolean"
+              },
+              "purchasePrice": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "estimatedValue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "valueSourceLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "valueNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "frontPhotoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "backPhotoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "containers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "valueHistory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "sourceLabel": {
+                      "type": "string"
+                    },
+                    "recordedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "sourceLabel",
+                    "recordedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "player",
+              "team",
+              "year",
+              "manufacturer",
+              "setName",
+              "cardNumber",
+              "category",
+              "condition",
+              "gradingCompany",
+              "grade",
+              "certNumber",
+              "verificationLabel",
+              "forTrade",
+              "purchasePrice",
+              "estimatedValue",
+              "valueSourceLabel",
+              "valueNote",
+              "notes",
+              "frontPhotoUrl",
+              "backPhotoUrl",
+              "containers",
+              "valueHistory",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "card",
+          "note"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -908,14 +1855,20 @@
     "src/lib/account-deletion.server.ts": "sha256:e4e41c8e3700fbb5989dcaa5fc6f17838b479b74a5ac810e812d7dd7dd996ac4",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/card.ts": "sha256:3b0758751c964b2099cf6a528b7e244ef9fed711f27bb0f003cf251620f55247",
     "src/lib/api-schemas/scan.ts": "sha256:ba3767efa9e5846ca1a09a00126af15316e838dd38e22d81a37d77a87a5d3a95",
+    "src/lib/card-detail.server.ts": "sha256:ad5d8ebbf30016eeeec63dde08b9f1bac67b08fbf922e06d09954f5ac5f6271b",
     "src/lib/card-search.ts": "sha256:72b3c8eb0da559b7d5cae1bbd1365bb29c7939fd056952222fac6a673e837363",
+    "src/lib/ebay.server.ts": "sha256:198921bc544539570983d1888c6cfe9006c23775c9020ff41eaccc031761bbeb",
     "src/lib/identification.server.ts": "sha256:ed7f8ff5ba13cfb21529d1579cb923df83ac420c106731d3c8e18a254acd0a7f",
     "src/lib/sport-container.ts": "sha256:c1a61aee3d580b6340f92944aac2bd67667334892243856e5dc6da0c0b761933",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/valuation.server.ts": "sha256:e8dd7f1128418e7eefbdfc06a8ee3e448bffc73326020f5682ddbc73eabee537",
     "src/lib/value-series.ts": "sha256:166f6d05b18afb3b81f89564df739f2130262ab0955a5d83c2b406d85998173f",
     "src/routes/api/public/account.ts": "sha256:0b3fec8b07874faa9360e51453ab2808dfc288c95d440a65f67ed4818d901ffe",
-    "src/routes/api/public/cards.$id.ts": "sha256:f3318e84786f3ff4e8427d5a644360953866c0c12b28103e27e64dd1928efb73",
+    "src/routes/api/public/cards.$id.ebay.ts": "sha256:5e163d5026cde50576adb4e32d17cd27551e828e6995c43151ea4af544d3c4c2",
+    "src/routes/api/public/cards.$id.estimate.ts": "sha256:d97cc5e6970a5da39c53c1b4d79eebace0e651a11307de9f838b32fd40d31cbc",
+    "src/routes/api/public/cards.$id.ts": "sha256:e86f44ace5d27918b1f74b1df45a17ad7153bae8a310aba4172fa0c4cd3b07d0",
     "src/routes/api/public/cards.ts": "sha256:37b262cfe6336b8061579317f812252dd0cfec8e9de0a3102557ccbf7efc5004",
     "src/routes/api/public/containers.ts": "sha256:f2821d8abcad61f9156f0e6bee721cfb68e8e5ab8ae902a96e155dbd7a4d54fd",
     "src/routes/api/public/scan-identify.ts": "sha256:162c8cec273ed8923adf5c800d11cd4d176bd5954ca2682b4b11c05779968742",

@@ -59,7 +59,8 @@
 - [x] Phone app: Scan tab (camera or library photo, AI identification, review form, save to Vault with sport filing); checked in Quick view in both themes
 - [x] Phone app: Home tab matches the website Home (value history bars, Analytics and Vault Advisor links, top holdings, recently added, scan prompt when empty); checked in Quick view in both themes
 - [x] Phone app: card details screen (photos, value and its source, value history, details, notes) opened by tapping a card on Home or in the Vault; checked in Quick view in both themes
-- [ ] Phone app: edit a card, refresh its value and Pre-grade on the phone (the details screen links to cardpulse.app for these); Analytics and Vault Advisor screens
+- [x] Phone app: edit card details, notes, For trade and value from the card screen, plus AI estimate and eBay asking price checks; run end to end in Quick view with a temporary test collector
+- [ ] Phone app: Pre-grade, photo replacement and deleting a card on the phone; Analytics and Vault Advisor screens
 - [ ] Phone app: build the Trade Desk screen (tab currently points to cardpulse.app)
 - [ ] Phone app Scan: confirm the camera, permission prompt and 5:7 crop on Android, then add card-shaped cropping on iPhone and the parallel picker
 - [ ] Phone app: confirm the tab bar on Android and iPhone while signed in

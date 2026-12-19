@@ -1,19 +1,23 @@
 import { Image } from "expo-image";
-import { Redirect, Stack, useLocalSearchParams } from "expo-router";
+import { type Href, Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Platform, ScrollView, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HeaderActions } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { ValueBars } from "@/components/value-bars";
-import { ApiError, type GetCardOutput, getCard } from "@/lib/api.gen";
+import { ApiError, type CheckCardEbayPricesOutput, checkCardEbayPrices, getCard, refreshCardEstimate } from "@/lib/api.gen";
 import { gainLine, setLine } from "@/lib/card-detail";
+import { storeCard, useStoredCard } from "@/lib/card-store";
+import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { money } from "@/lib/money";
+import { markVaultChanged } from "@/lib/scan-draft";
 import { useSession } from "@/lib/supabase-auth";
-import { WEBSITE } from "@/lib/tabs";
 import { font, space, useThemeColors } from "@/lib/theme";
 
 type Status = "loading" | "ready" | "missing" | "failed" | "unavailable";
@@ -54,11 +58,16 @@ export default function CardScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [status, setStatus] = useState<Status>("loading");
-  const [card, setCard] = useState<GetCardOutput | null>(null);
+  const router = useRouter();
+  const toast = useToast();
+  const card = useStoredCard(id);
+  const [working, setWorking] = useState<"ebay" | "ai" | null>(null);
+  const [priceProblem, setPriceProblem] = useState<string | null>(null);
+  const [ebay, setEbay] = useState<CheckCardEbayPricesOutput | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setCard(await getCard({ id }));
+      storeCard(await getCard({ id }));
       setStatus("ready");
     } catch (error) {
       if (error instanceof BackendUnavailableError) setStatus("unavailable");
@@ -72,6 +81,57 @@ export default function CardScreen() {
   }, [session, load]);
 
   if (!sessionLoading && !session) return <Redirect href="/sign-in" />;
+
+  function priceFailure(error: unknown, what: "ebay" | "ai"): string {
+    if (error instanceof BackendUnavailableError) return "Prices can't be checked in this preview. Open the app from the main project.";
+    if (error instanceof ApiError && error.status === 429) return "Too many requests. Try again in a moment.";
+    if (error instanceof ApiError && error.status === 402) return "AI estimates are paused for this account.";
+    if (error instanceof ApiError && error.status === 422) return "No estimate is available for this card.";
+    if (error instanceof ApiError && error.status === 404) return "This card is no longer in your Vault.";
+    return what === "ebay" ? "eBay prices didn't load. Try again in a moment." : "The AI estimate didn't come back. Try again in a moment.";
+  }
+
+  async function checkEbay() {
+    if (working) return;
+    setWorking("ebay");
+    setPriceProblem(null);
+    try {
+      const found = await checkCardEbayPrices({ id });
+      storeCard(found.card);
+      setEbay(found);
+      if (found.median != null) {
+        markVaultChanged();
+        success();
+        toast.show({ message: `eBay median asking price: ${money(found.median)}`, symbol: "checkmark.circle.fill" });
+        if (found.note) toast.show({ message: found.note });
+      }
+    } catch (error) {
+      setPriceProblem(priceFailure(error, "ebay"));
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  async function estimate() {
+    if (working) return;
+    setWorking("ai");
+    setPriceProblem(null);
+    try {
+      const updated = await refreshCardEstimate({ id });
+      storeCard(updated.card);
+      setEbay(null);
+      markVaultChanged();
+      success();
+      toast.show({ message: "AI estimate updated", symbol: "checkmark.circle.fill" });
+      if (updated.note) toast.show({ message: updated.note });
+    } catch (error) {
+      setPriceProblem(priceFailure(error, "ai"));
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  const edit = () => router.push(`/card/${id}/edit` as Href);
 
   const gain = card ? gainLine(card.estimatedValue, card.purchasePrice) : null;
   const details: [string, string | null][] = card
@@ -110,6 +170,7 @@ export default function CardScreen() {
           headerTintColor: colors.primary,
         }}
       />
+      {status === "ready" && card ? <HeaderActions tint={colors.primary} actions={[{ icon: "pencil", label: "Edit", onPress: edit }]} /> : null}
       <ScrollView
         className="bg-background"
         contentInsetAdjustmentBehavior="automatic"
@@ -199,6 +260,60 @@ export default function CardScreen() {
               </Text>
             ) : null}
 
+            <View className="mt-item flex-row gap-item">
+              <Button
+                className={working ? "flex-1 opacity-40" : "flex-1"}
+                disabled={working != null}
+                accessibilityState={{ disabled: working != null, busy: working === "ebay" }}
+                onPress={() => void checkEbay()}
+              >
+                {working === "ebay" ? "Checking eBay" : "eBay prices"}
+              </Button>
+              <Button
+                variant="tinted"
+                className={working ? "flex-1 opacity-40" : "flex-1"}
+                disabled={working != null}
+                accessibilityState={{ disabled: working != null, busy: working === "ai" }}
+                onPress={() => void estimate()}
+              >
+                {working === "ai" ? "Estimating" : "AI estimate"}
+              </Button>
+            </View>
+            {priceProblem ? (
+              <Text className="mt-stack text-[15px] leading-[20px] text-destructive" accessibilityLiveRegion="polite">
+                {priceProblem}
+              </Text>
+            ) : null}
+            {ebay ? (
+              <View className="mt-item rounded-card bg-card px-inset py-item">
+                <Text className="font-medium text-[13px] leading-[18px] text-pulse">Active eBay listings · asking prices, not sold</Text>
+                {ebay.count === 0 ? (
+                  <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">No matching listings right now. The card's value was not changed.</Text>
+                ) : (
+                  ebay.listings.map((listing, index) => (
+                    <Pressable
+                      key={`${index}-${listing.title}`}
+                      accessibilityRole="link"
+                      accessibilityLabel={`${listing.title}, asking ${money(listing.price)}. Opens on eBay`}
+                      disabled={!listing.url}
+                      onPress={() => (listing.url ? void Linking.openURL(listing.url) : undefined)}
+                      className="min-h-[44px] flex-row items-center gap-item py-stack active:opacity-60"
+                    >
+                      <Text numberOfLines={2} className="flex-1 text-[14px] leading-[18px] text-foreground">
+                        {listing.title}
+                      </Text>
+                      <Text className="font-display text-[15px] leading-[20px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                        {money(listing.price)}
+                      </Text>
+                    </Pressable>
+                  ))
+                )}
+                <Button variant="ghost" accessibilityRole="link" onPress={() => void Linking.openURL(ebay.searchUrl)}>
+                  {ebay.count > 0 ? `See all ${ebay.count} on eBay` : "Search on eBay"}
+                </Button>
+              </View>
+            ) : null}
+
             {history.length > 1 && firstPoint && lastPoint ? (
               <View className="mt-group">
                 <Text accessibilityRole="header" className="mb-item font-display text-[20px] leading-[26px] text-foreground">
@@ -232,14 +347,8 @@ export default function CardScreen() {
               </>
             ) : null}
 
-            <Button
-              variant="tinted"
-              className="mt-group"
-              accessibilityRole="link"
-              accessibilityHint="Opens on cardpulse.app"
-              onPress={() => void Linking.openURL(`${WEBSITE}/card/${card.id}`)}
-            >
-              Edit on cardpulse.app
+            <Button variant="tinted" className="mt-group" onPress={edit}>
+              Edit details and notes
             </Button>
           </>
         )}

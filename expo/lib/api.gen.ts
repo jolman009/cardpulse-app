@@ -6,6 +6,62 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface CheckCardEbayPricesInput {
+  id: string;
+}
+export interface CheckCardEbayPricesOutput {
+  card: {
+    id: string;
+    player: string;
+    team: string | null;
+    year: number | null;
+    manufacturer: string | null;
+    setName: string | null;
+    cardNumber: string | null;
+    category: string | null;
+    condition: string | null;
+    gradingCompany: string | null;
+    grade: string | null;
+    certNumber: string | null;
+    verificationLabel: string;
+    forTrade: boolean;
+    purchasePrice: number | null;
+    estimatedValue: number | null;
+    valueSourceLabel: string | null;
+    valueNote: string | null;
+    notes: string | null;
+    frontPhotoUrl: string | null;
+    backPhotoUrl: string | null;
+    containers: {
+      id: string;
+      name: string;
+      kind: string;
+    }[];
+    valueHistory: {
+      value: number;
+      sourceLabel: string;
+      recordedAt: string;
+    }[];
+    createdAt: string;
+  };
+  note: string | null;
+  median: number | null;
+  low: number | null;
+  high: number | null;
+  count: number;
+  searchUrl: string;
+  listings: {
+    title: string;
+    price: number;
+    url: string | null;
+    condition: string | null;
+  }[];
+}
+export function checkCardEbayPrices(input: CheckCardEbayPricesInput): Promise<CheckCardEbayPricesOutput> {
+  const { id, ...rest } = input;
+  return api.post<CheckCardEbayPricesOutput>(`/api/public/cards/${encodeURIComponent(String(id))}/ebay`, rest);
+}
+
 export interface CreateCardInput {
   player: string;
   team?: string | null;
@@ -163,4 +219,109 @@ export interface ListContainersOutput {
 }
 export function listContainers(): Promise<ListContainersOutput> {
   return api.get<ListContainersOutput>(`/api/public/containers`);
+}
+
+export interface RefreshCardEstimateInput {
+  id: string;
+}
+export interface RefreshCardEstimateOutput {
+  card: {
+    id: string;
+    player: string;
+    team: string | null;
+    year: number | null;
+    manufacturer: string | null;
+    setName: string | null;
+    cardNumber: string | null;
+    category: string | null;
+    condition: string | null;
+    gradingCompany: string | null;
+    grade: string | null;
+    certNumber: string | null;
+    verificationLabel: string;
+    forTrade: boolean;
+    purchasePrice: number | null;
+    estimatedValue: number | null;
+    valueSourceLabel: string | null;
+    valueNote: string | null;
+    notes: string | null;
+    frontPhotoUrl: string | null;
+    backPhotoUrl: string | null;
+    containers: {
+      id: string;
+      name: string;
+      kind: string;
+    }[];
+    valueHistory: {
+      value: number;
+      sourceLabel: string;
+      recordedAt: string;
+    }[];
+    createdAt: string;
+  };
+  note: string | null;
+}
+export function refreshCardEstimate(input: RefreshCardEstimateInput): Promise<RefreshCardEstimateOutput> {
+  const { id, ...rest } = input;
+  return api.post<RefreshCardEstimateOutput>(`/api/public/cards/${encodeURIComponent(String(id))}/estimate`, rest);
+}
+
+export interface UpdateCardInput {
+  id: string;
+  player?: string;
+  team?: string | null;
+  year?: number | null;
+  manufacturer?: string | null;
+  setName?: string | null;
+  cardNumber?: string | null;
+  condition?: string | null;
+  gradingCompany?: string | null;
+  grade?: string | null;
+  certNumber?: string | null;
+  category?: ("Baseball" | "Basketball" | "Football" | "Hockey" | "Soccer" | "Other") | null;
+  purchasePrice?: number | null;
+  estimatedValue?: number | null;
+  notes?: string | null;
+  forTrade?: boolean;
+}
+export interface UpdateCardOutput {
+  card: {
+    id: string;
+    player: string;
+    team: string | null;
+    year: number | null;
+    manufacturer: string | null;
+    setName: string | null;
+    cardNumber: string | null;
+    category: string | null;
+    condition: string | null;
+    gradingCompany: string | null;
+    grade: string | null;
+    certNumber: string | null;
+    verificationLabel: string;
+    forTrade: boolean;
+    purchasePrice: number | null;
+    estimatedValue: number | null;
+    valueSourceLabel: string | null;
+    valueNote: string | null;
+    notes: string | null;
+    frontPhotoUrl: string | null;
+    backPhotoUrl: string | null;
+    containers: {
+      id: string;
+      name: string;
+      kind: string;
+    }[];
+    valueHistory: {
+      value: number;
+      sourceLabel: string;
+      recordedAt: string;
+    }[];
+    createdAt: string;
+  };
+  note: string | null;
+}
+export function updateCard(input: UpdateCardInput): Promise<UpdateCardOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateCardOutput>(`/api/public/cards/${encodeURIComponent(String(id))}`, rest);
 }
