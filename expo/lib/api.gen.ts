@@ -6,6 +6,34 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface CreateCardInput {
+  player: string;
+  team?: string | null;
+  year?: number | null;
+  manufacturer?: string | null;
+  setName?: string | null;
+  cardNumber?: string | null;
+  condition?: string | null;
+  gradingCompany?: string | null;
+  grade?: string | null;
+  certNumber?: string | null;
+  category?: ("Baseball" | "Basketball" | "Football" | "Hockey" | "Soccer" | "Other") | null;
+  purchasePrice?: number | null;
+  estimatedValue?: number | null;
+  valueSource?: "ai_estimate" | "user";
+  valueNote?: string | null;
+  frontPhoto?: string | null;
+  backPhoto?: string | null;
+}
+export interface CreateCardOutput {
+  id: string;
+  containerName: string | null;
+  filingNote: string | null;
+}
+export function createCard(input: CreateCardInput): Promise<CreateCardOutput> {
+  return api.post<CreateCardOutput>(`/api/public/cards`, input);
+}
+
 export interface GetVaultSummaryOutput {
   cardCount: number;
   valuedCount: number;
@@ -13,6 +41,30 @@ export interface GetVaultSummaryOutput {
 }
 export function getVaultSummary(): Promise<GetVaultSummaryOutput> {
   return api.get<GetVaultSummaryOutput>(`/api/public/vault-summary`);
+}
+
+export interface IdentifyCardPhotosInput {
+  front: string;
+  back?: string | null;
+}
+export interface IdentifyCardPhotosOutput {
+  player: string | null;
+  team: string | null;
+  year: number | null;
+  manufacturer: string | null;
+  setName: string | null;
+  cardNumber: string | null;
+  condition: string | null;
+  gradingCompany: string | null;
+  grade: string | null;
+  certNumber: string | null;
+  category: string | null;
+  estimatedValue: number | null;
+  valueNote: string | null;
+  confidence: number | null;
+}
+export function identifyCardPhotos(input: IdentifyCardPhotosInput): Promise<IdentifyCardPhotosOutput> {
+  return api.post<IdentifyCardPhotosOutput>(`/api/public/scan-identify`, input);
 }
 
 export interface ListCardsInput {

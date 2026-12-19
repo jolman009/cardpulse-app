@@ -1,3 +1,4 @@
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 
@@ -11,6 +12,7 @@ import { Text } from "@/components/ui/Text";
 import { type ListCardsInput, type ListContainersOutput, listCards, listContainers } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { vaultVersion } from "@/lib/scan-draft";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Status = "loading" | "ready" | "failed" | "unavailable";
@@ -121,6 +123,17 @@ export default function VaultScreen() {
   useEffect(() => {
     void loadContainers();
   }, [loadContainers]);
+
+  // A card saved from the Scan tab shows up the next time the Vault is opened.
+  const seen = useRef(vaultVersion());
+  useFocusEffect(
+    useCallback(() => {
+      if (seen.current === vaultVersion()) return;
+      seen.current = vaultVersion();
+      void load(query);
+      void loadContainers();
+    }, [load, loadContainers, query]),
+  );
 
   async function refresh() {
     setRefreshing(true);
@@ -277,7 +290,7 @@ export default function VaultScreen() {
           <View className="flex-1 items-center justify-center py-pause">
             <Text className="text-center font-display text-[22px] leading-[28px]">{filtering ? "No cards match" : "No cards saved yet"}</Text>
             <Text className="mt-stack text-center text-[15px] leading-[20px] text-muted-foreground">
-              {filtering ? "Try a different search or fewer filters." : "Cards you scan and save on cardpulse.app show up here."}
+              {filtering ? "Try a different search or fewer filters." : "Cards you add from the Scan tab show up here."}
             </Text>
             {filtering ? (
               <Button className="mt-group min-w-[160px]" onPress={clearFilters}>

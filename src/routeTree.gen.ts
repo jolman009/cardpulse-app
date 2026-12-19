@@ -33,6 +33,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as AuthenticatedCardIdRouteImport } from './routes/_authenticated/card.$id'
 import { Route as ApiPublicCardsRouteImport } from './routes/api/public/cards'
 import { Route as ApiPublicContainersRouteImport } from './routes/api/public/containers'
+import { Route as ApiPublicScanIdentifyRouteImport } from './routes/api/public/scan-identify'
 import { Route as ApiPublicVaultSummaryRouteImport } from './routes/api/public/vault-summary'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicSharedPhotoTokenCardIdRouteImport } from './routes/api/public/shared-photo.$token.$cardId'
@@ -157,6 +158,11 @@ const ApiPublicContainersRoute = ApiPublicContainersRouteImport.update({
   path: '/api/public/containers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicScanIdentifyRoute = ApiPublicScanIdentifyRouteImport.update({
+  id: '/api/public/scan-identify',
+  path: '/api/public/scan-identify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVaultSummaryRoute = ApiPublicVaultSummaryRouteImport.update({
   id: '/api/public/vault-summary',
   path: '/api/public/vault-summary',
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/card/$id': typeof AuthenticatedCardIdRoute
   '/api/public/cards': typeof ApiPublicCardsRoute
   '/api/public/containers': typeof ApiPublicContainersRoute
+  '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
   '/api/public/vault-summary': typeof ApiPublicVaultSummaryRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/card/$id': typeof AuthenticatedCardIdRoute
   '/api/public/cards': typeof ApiPublicCardsRoute
   '/api/public/containers': typeof ApiPublicContainersRoute
+  '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
   '/api/public/vault-summary': typeof ApiPublicVaultSummaryRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
@@ -256,6 +264,7 @@ export interface FileRoutesById {
   '/_authenticated/card/$id': typeof AuthenticatedCardIdRoute
   '/api/public/cards': typeof ApiPublicCardsRoute
   '/api/public/containers': typeof ApiPublicContainersRoute
+  '/api/public/scan-identify': typeof ApiPublicScanIdentifyRoute
   '/api/public/vault-summary': typeof ApiPublicVaultSummaryRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/card/$id'
     | '/api/public/cards'
     | '/api/public/containers'
+    | '/api/public/scan-identify'
     | '/api/public/vault-summary'
     | '/api/public/version'
     | '/api/public/shared-photo/$token/$cardId'
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/card/$id'
     | '/api/public/cards'
     | '/api/public/containers'
+    | '/api/public/scan-identify'
     | '/api/public/vault-summary'
     | '/api/public/version'
     | '/api/public/shared-photo/$token/$cardId'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/_authenticated/card/$id'
     | '/api/public/cards'
     | '/api/public/containers'
+    | '/api/public/scan-identify'
     | '/api/public/vault-summary'
     | '/api/public/version'
     | '/api/public/shared-photo/$token/$cardId'
@@ -362,6 +374,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicCardsRoute: typeof ApiPublicCardsRoute
   ApiPublicContainersRoute: typeof ApiPublicContainersRoute
+  ApiPublicScanIdentifyRoute: typeof ApiPublicScanIdentifyRoute
   ApiPublicVaultSummaryRoute: typeof ApiPublicVaultSummaryRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicSharedPhotoTokenCardIdRoute: typeof ApiPublicSharedPhotoTokenCardIdRoute
@@ -537,6 +550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicContainersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/scan-identify': {
+      id: '/api/public/scan-identify'
+      path: '/api/public/scan-identify'
+      fullPath: '/api/public/scan-identify'
+      preLoaderRoute: typeof ApiPublicScanIdentifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/vault-summary': {
       id: '/api/public/vault-summary'
       path: '/api/public/vault-summary'
@@ -607,6 +627,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicCardsRoute: ApiPublicCardsRoute,
   ApiPublicContainersRoute: ApiPublicContainersRoute,
+  ApiPublicScanIdentifyRoute: ApiPublicScanIdentifyRoute,
   ApiPublicVaultSummaryRoute: ApiPublicVaultSummaryRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicSharedPhotoTokenCardIdRoute: ApiPublicSharedPhotoTokenCardIdRoute,

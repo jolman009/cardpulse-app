@@ -29,7 +29,15 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "CardPulse uses the camera to photograph your cards so it can identify them and save them to your Vault.",
+          "photosPermission": "CardPulse lets you choose card photos from your library so it can identify them and save them to your Vault.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.cardpulse.vw9k8h"

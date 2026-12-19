@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, ScrollView, View } from "react-native";
 
 import { CardTile, type VaultCard } from "@/components/card-tile";
@@ -8,6 +9,7 @@ import { Text } from "@/components/ui/Text";
 import { VaultSummary } from "@/components/vault-summary";
 import { type GetVaultSummaryOutput, getVaultSummary, listCards } from "@/lib/api.gen";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { vaultVersion } from "@/lib/scan-draft";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Status = "loading" | "ready" | "failed" | "unavailable";
@@ -36,6 +38,16 @@ export default function HomeScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // A card saved from the Scan tab shows up the next time Home is opened.
+  const seen = useRef(vaultVersion());
+  useFocusEffect(
+    useCallback(() => {
+      if (seen.current === vaultVersion()) return;
+      seen.current = vaultVersion();
+      void load();
+    }, [load]),
+  );
 
   async function refresh() {
     setRefreshing(true);
@@ -101,7 +113,7 @@ export default function HomeScreen() {
         <View className="flex-1 items-center justify-center px-margin">
           <Text className="text-center font-display text-[22px] leading-[28px]">No cards saved yet</Text>
           <Text className="mt-stack text-center text-[15px] leading-[20px] text-muted-foreground">
-            Cards you scan and save on cardpulse.app show up here.
+            Cards you add from the Scan tab show up here.
           </Text>
         </View>
       )}

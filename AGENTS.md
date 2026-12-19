@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
-- Single and batch card saves share sport-container matching in src/lib/containers.ts; prefer a unique exact-name binder, fall back to a unique box, and report filing failures separately from completed card saves to prevent duplicates.
+- Website saves and the phone's createCard operation share the pure sport-container matching in src/lib/sport-container.ts (re-exported by containers.ts); prefer a unique exact-name binder, fall back to a unique box, and report filing failures separately from completed card saves to prevent duplicates.
 - Text-only estimateValue delegates to valuation.server.ts using the approved lightweight model, SDK streaming and validated structured output; photo identification retains its independent model to avoid changing scan recognition during valuation tuning.
 - Single and batch identification use browser-only AI photo copies from src/lib/ai-photo.ts; keep source state for Vault uploads so AI size limits never lower stored photo quality.
 - Agent connection instructions live on the public /connect page linked from the shared footer; derive the MCP URL from the browser origin after hydration so custom domains and previews stay accurate without changing the MCP server.
@@ -51,3 +51,6 @@
 - Phone tabs are declared once in expo/lib/tabs.ts and both tab layouts (native and Quick view) map over it; each tab folder wraps its screens in the shared TabStack and the tabs layout owns the signed-in guard — keeps phones and Quick view from drifting.
 
 - Phone Vault search, filters, binder/box selection and sorting run in the database inside the listCards operation (optional inputs), never over loaded pages on the phone — keeps counts and paging right for large collections.
+
+- The phone Scan tab identifies through identifyCardPhotos and saves through createCard (photos, card, value history and sport filing in one operation); the website's scan and the phone share the instruction in identification.server.ts, and the phone keeps its in-progress scan in expo/lib/scan-draft.ts — keeps both scans reading cards the same way and the AI key off the phone.
+- Phone camera and photo packages load only through expo/lib/photo.ts behind a native-module check — an installed build without them shows an unavailable state instead of crashing at launch.
