@@ -7,11 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "pb4f06e514cc14eacb7ec4c130422b0d2",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -40,7 +36,10 @@
       ]
     ],
     "android": {
-      "package": "app.cardpulse.vw9k8h"
+      "package": "app.cardpulse.vw9k8h",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png"
+      }
     }
   }
 }
