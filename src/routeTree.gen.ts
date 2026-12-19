@@ -31,6 +31,8 @@ import { Route as AuthenticatedVaultRouteImport } from './routes/_authenticated/
 import { Route as CollectionTokenRouteImport } from './routes/collection.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedCardIdRouteImport } from './routes/_authenticated/card.$id'
+import { Route as ApiPublicCardsRouteImport } from './routes/api/public/cards'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicSharedPhotoTokenCardIdRouteImport } from './routes/api/public/shared-photo.$token.$cardId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -143,6 +145,16 @@ const AuthenticatedCardIdRoute = AuthenticatedCardIdRouteImport.update({
   path: '/card/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCardsRoute = ApiPublicCardsRouteImport.update({
+  id: '/api/public/cards',
+  path: '/api/public/cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSharedPhotoTokenCardIdRoute =
   ApiPublicSharedPhotoTokenCardIdRouteImport.update({
     id: '/api/public/shared-photo/$token/$cardId',
@@ -172,6 +184,8 @@ export interface FileRoutesByFullPath {
   '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/card/$id': typeof AuthenticatedCardIdRoute
+  '/api/public/cards': typeof ApiPublicCardsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 export interface FileRoutesByTo {
@@ -196,6 +210,8 @@ export interface FileRoutesByTo {
   '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/card/$id': typeof AuthenticatedCardIdRoute
+  '/api/public/cards': typeof ApiPublicCardsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 export interface FileRoutesById {
@@ -222,6 +238,8 @@ export interface FileRoutesById {
   '/collection/$token': typeof CollectionTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/card/$id': typeof AuthenticatedCardIdRoute
+  '/api/public/cards': typeof ApiPublicCardsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/shared-photo/$token/$cardId': typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 export interface FileRouteTypes {
@@ -248,6 +266,8 @@ export interface FileRouteTypes {
     | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/card/$id'
+    | '/api/public/cards'
+    | '/api/public/version'
     | '/api/public/shared-photo/$token/$cardId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -272,6 +292,8 @@ export interface FileRouteTypes {
     | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/card/$id'
+    | '/api/public/cards'
+    | '/api/public/version'
     | '/api/public/shared-photo/$token/$cardId'
   id:
     | '__root__'
@@ -297,6 +319,8 @@ export interface FileRouteTypes {
     | '/collection/$token'
     | '/.lovable/oauth/consent'
     | '/_authenticated/card/$id'
+    | '/api/public/cards'
+    | '/api/public/version'
     | '/api/public/shared-photo/$token/$cardId'
   fileRoutesById: FileRoutesById
 }
@@ -312,6 +336,8 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CollectionTokenRoute: typeof CollectionTokenRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicCardsRoute: typeof ApiPublicCardsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicSharedPhotoTokenCardIdRoute: typeof ApiPublicSharedPhotoTokenCardIdRoute
 }
 
@@ -471,6 +497,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCardIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/cards': {
+      id: '/api/public/cards'
+      path: '/api/public/cards'
+      fullPath: '/api/public/cards'
+      preLoaderRoute: typeof ApiPublicCardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/shared-photo/$token/$cardId': {
       id: '/api/public/shared-photo/$token/$cardId'
       path: '/api/public/shared-photo/$token/$cardId'
@@ -525,6 +565,8 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   CollectionTokenRoute: CollectionTokenRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicCardsRoute: ApiPublicCardsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicSharedPhotoTokenCardIdRoute: ApiPublicSharedPhotoTokenCardIdRoute,
 }
 export const routeTree = rootRouteImport

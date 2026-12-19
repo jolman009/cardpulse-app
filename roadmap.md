@@ -49,3 +49,4 @@
 - [x] Return sign-out to the expanded landing page and add a sign-in back link; both paths browser-verified
 - [x] Portfolio PDF report on Analytics (summary, breakdowns, top cards with photos, full inventory; download browser-verified)
 - [x] CardPulse logo for Google search, browser tabs and Apple touch icons (96px/180px assets and homepage links verified)
+- [ ] Phone app (iPhone and Android): shared CardPulse sign-in and a saved-cards screen; backend connection and the cards list operation are in place, sign-in and screens come next (waits on the phone sign-in connection file, created at the start of the next run)

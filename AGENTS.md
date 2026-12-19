@@ -45,3 +45,5 @@
 - identifyCard takes an optional `variations` flag (default on); callers that never show parallels, such as batch scan, pass false — avoids paying for discarded AI output.
 
 - Photo identification uses SDK streaming in identification.server.ts with explicit prompt cache mode and no breakpoints; keep that setting on both single and batch requests to avoid unused cache writes.
+
+- The phone app lives in expo/ and shares the web app's accounts and data; it reads and writes only through zod-declared operations under src/routes/api/public/ and the generated expo/lib/api.gen.ts, keeping its Cloud client for sign-in — installed builds depend on those schemas, so change them additively.
