@@ -21,8 +21,11 @@ const SHOWN = 5;
 const TILE = 132;
 
 /** Verification status, with the grade when the card has one — the same line the website shows. */
-function cardMeta(card: VaultCard): string {
-  return card.grade ? `${card.verificationLabel} · ${[card.gradingCompany, card.grade].filter(Boolean).join(" ")}` : card.verificationLabel;
+function cardMeta(card: VaultCard): string | undefined {
+  // A backend that has not been updated yet sends no status; show the grade alone, or nothing.
+  const status = (card.verificationLabel as string | undefined) ?? "";
+  const grade = card.grade ? [card.gradingCompany, card.grade].filter(Boolean).join(" ") : "";
+  return [status, grade].filter(Boolean).join(" · ") || undefined;
 }
 
 export default function HomeScreen() {
@@ -64,6 +67,9 @@ export default function HomeScreen() {
       void load();
     }, [load]),
   );
+
+  // A backend that has not been updated yet sends no value history.
+  const series = (summary?.valueSeries as number[] | undefined) ?? [];
 
   async function refresh() {
     setRefreshing(true);
@@ -114,9 +120,9 @@ export default function HomeScreen() {
           <View className="px-margin">
             <Card className="px-inset pb-inset">
               <VaultSummary summary={summary} />
-              <ValueBars series={summary.valueSeries} />
+              <ValueBars series={series} />
               <Text className="mt-stack text-[12px] leading-[16px] text-muted-foreground">
-                {summary.valueSeries.length > 0 ? "Collection total after each of your latest value updates" : "Value history appears here as values are saved"}
+                {series.length > 0 ? "Collection total after each of your latest value updates" : "Value history appears here as values are saved"}
               </Text>
               <View className="mt-item flex-row gap-item">
                 <Button
