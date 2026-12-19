@@ -9,7 +9,10 @@ const PAGE = 1000;
  * last, so a failure part-way leaves an account the person can still sign in to and retry from.
  * `admin` bypasses row-level security, so every step is scoped to `userId`, which the caller has verified.
  */
-export async function deleteAccount(admin: SupabaseClient<Database>, userId: string): Promise<void> {
+export async function deleteAccount(
+  admin: SupabaseClient<Database>,
+  userId: string,
+): Promise<void> {
   const photos = admin.storage.from("card-photos");
   for (;;) {
     const { data, error } = await photos.list(userId, { limit: PAGE });

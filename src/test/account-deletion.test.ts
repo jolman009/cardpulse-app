@@ -14,11 +14,14 @@ describe("account deletion", () => {
     expect(owned).toContain("cards");
 
     const source = read("../lib/account-deletion.server.ts");
-    for (const table of owned) expect(source).toContain(`admin.from("${table}").delete().eq("user_id", userId)`);
+    for (const table of owned)
+      expect(source).toContain(`admin.from("${table}").delete().eq("user_id", userId)`);
   });
 
   it("removes the sign-in only after the data", () => {
     const source = read("../lib/account-deletion.server.ts");
-    expect(source.indexOf("auth.admin.deleteUser(userId)")).toBeGreaterThan(source.lastIndexOf(".delete().eq("));
+    expect(source.indexOf("auth.admin.deleteUser(userId)")).toBeGreaterThan(
+      source.lastIndexOf(".delete().eq("),
+    );
   });
 });

@@ -9,7 +9,8 @@ export const Route = createFileRoute("/api/public/account")({
     handlers: apiHandlers(
       apiDelete({
         name: "deleteAccount",
-        summary: "Permanently deletes the signed-in collector's account, cards, photos, value history, binders and share links.",
+        summary:
+          "Permanently deletes the signed-in collector's account, cards, photos, value history, binders and share links.",
         output: z.object({ deleted: z.boolean() }),
         handler: async ({ userId }) => {
           // The helper has verified the caller's token; the privileged client only ever touches that user's data.
