@@ -664,7 +664,7 @@
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
-    "src/lib/account-deletion.server.ts": "sha256:34316077d3204845f3496b4a08190ac095196854dd9471bbf11e83158938981f",
+    "src/lib/account-deletion.server.ts": "sha256:e4e41c8e3700fbb5989dcaa5fc6f17838b479b74a5ac810e812d7dd7dd996ac4",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/scan.ts": "sha256:ba3767efa9e5846ca1a09a00126af15316e838dd38e22d81a37d77a87a5d3a95",
@@ -672,7 +672,7 @@
     "src/lib/identification.server.ts": "sha256:ed7f8ff5ba13cfb21529d1579cb923df83ac420c106731d3c8e18a254acd0a7f",
     "src/lib/sport-container.ts": "sha256:c1a61aee3d580b6340f92944aac2bd67667334892243856e5dc6da0c0b761933",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/account.ts": "sha256:0f5d6b3ae639977dcd5de39b0a57618d5f885aefd793a519f613ff4aca25a299",
+    "src/routes/api/public/account.ts": "sha256:0b3fec8b07874faa9360e51453ab2808dfc288c95d440a65f67ed4818d901ffe",
     "src/routes/api/public/cards.ts": "sha256:8080e919032d7f5621071ee8625a8fbe3861a9b5af0cf8e3fc01d81b43accde7",
     "src/routes/api/public/containers.ts": "sha256:f2821d8abcad61f9156f0e6bee721cfb68e8e5ab8ae902a96e155dbd7a4d54fd",
     "src/routes/api/public/scan-identify.ts": "sha256:162c8cec273ed8923adf5c800d11cd4d176bd5954ca2682b4b11c05779968742",
