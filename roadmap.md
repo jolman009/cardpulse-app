@@ -52,3 +52,8 @@
 - [x] Phone app (iPhone and Android): shared CardPulse sign-in (email and Google) and a Vault screen with the collection estimate and saved cards; checked in Quick view in both themes against the local backend
 - [ ] Phone app: confirm sign-in and the Vault on an Android emulator, then on iPhone (Quick view only so far)
 - [ ] Phone app before store submission: in-app account deletion, Sign in with Apple beside Google (needs the owner's Apple credentials), a CardPulse app icon and a privacy screen
+
+- [x] Phone app: bottom tabs (Home, Scan, Vault, Trade, Me) with Home summary and account screen
+- [ ] Phone app: Vault search, filters, binders and sort
+- [ ] Phone app: build Scan and Trade Desk screens (tabs currently point to cardpulse.app)
+- [ ] Phone app: confirm the tab bar on Android and iPhone while signed in
