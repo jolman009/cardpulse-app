@@ -36,12 +36,15 @@ function Photo({ uri, label }: { uri: string; label: string }) {
 
 function Detail({ label, value, last }: { label: string; value: string; last: boolean }) {
   return (
-    <View className={last ? "min-h-[44px] flex-row items-center gap-item py-stack" : "min-h-[44px] flex-row items-center gap-item border-b-hairline border-foreground/10 py-stack"}>
-      <Text className="w-[112px] text-[15px] leading-[20px] text-muted-foreground">{label}</Text>
-      <Text selectable className="flex-1 text-right text-[15px] leading-[20px] text-foreground">
-        {value}
-      </Text>
-    </View>
+    <>
+      <View className="min-h-[44px] flex-row items-center gap-item py-stack">
+        <Text className="w-[112px] text-[15px] leading-[20px] text-muted-foreground">{label}</Text>
+        <Text selectable className="flex-1 text-right text-[15px] leading-[20px] text-foreground">
+          {value}
+        </Text>
+      </View>
+      {last ? null : <View className="h-hairline bg-foreground/10" />}
+    </>
   );
 }
 
