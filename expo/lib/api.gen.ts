@@ -17,6 +17,11 @@ export function getVaultSummary(): Promise<GetVaultSummaryOutput> {
 
 export interface ListCardsInput {
   offset?: number;
+  q?: string;
+  status?: "all" | "forTrade" | "graded" | "raw";
+  sport?: string;
+  containerId?: string;
+  sort?: "recent" | "value" | "year" | "player";
 }
 export interface ListCardsOutput {
   cards: {
@@ -41,4 +46,16 @@ export interface ListCardsOutput {
 }
 export function listCards(input: ListCardsInput = {}): Promise<ListCardsOutput> {
   return api.get<ListCardsOutput>(`/api/public/cards` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListContainersOutput {
+  containers: {
+    id: string;
+    name: string;
+    type: string;
+    cardCount: number;
+  }[];
+}
+export function listContainers(): Promise<ListContainersOutput> {
+  return api.get<ListContainersOutput>(`/api/public/containers`);
 }

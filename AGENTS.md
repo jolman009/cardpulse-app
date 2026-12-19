@@ -49,3 +49,5 @@
 - The phone app lives in expo/ and shares the web app's accounts and data; it reads and writes only through zod-declared operations under src/routes/api/public/ and the generated expo/lib/api.gen.ts, keeping its Cloud client for sign-in — installed builds depend on those schemas, so change them additively.
 
 - Phone tabs are declared once in expo/lib/tabs.ts and both tab layouts (native and Quick view) map over it; each tab folder wraps its screens in the shared TabStack and the tabs layout owns the signed-in guard — keeps phones and Quick view from drifting.
+
+- Phone Vault search, filters, binder/box selection and sorting run in the database inside the listCards operation (optional inputs), never over loaded pages on the phone — keeps counts and paging right for large collections.

@@ -54,6 +54,6 @@
 - [ ] Phone app before store submission: in-app account deletion, Sign in with Apple beside Google (needs the owner's Apple credentials), a CardPulse app icon and a privacy screen
 
 - [x] Phone app: bottom tabs (Home, Scan, Vault, Trade, Me) with Home summary and account screen
-- [ ] Phone app: Vault search, filters, binders and sort
+- [x] Phone app: Vault search, status and sport filters, binder/box selection, sorting and grid/list view
 - [ ] Phone app: build Scan and Trade Desk screens (tabs currently point to cardpulse.app)
 - [ ] Phone app: confirm the tab bar on Android and iPhone while signed in
