@@ -6,6 +6,15 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface GetVaultSummaryOutput {
+  cardCount: number;
+  valuedCount: number;
+  estimatedTotal: number;
+}
+export function getVaultSummary(): Promise<GetVaultSummaryOutput> {
+  return api.get<GetVaultSummaryOutput>(`/api/public/vault-summary`);
+}
+
 export interface ListCardsInput {
   offset?: number;
 }

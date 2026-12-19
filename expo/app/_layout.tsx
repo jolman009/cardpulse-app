@@ -1,6 +1,7 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_700Bold, useFonts } from "@expo-google-fonts/space-grotesk";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -18,7 +19,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { font, navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -58,6 +59,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const [fontsLoaded, fontsFailed] = useFonts({ SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_700Bold });
+  const colors = palette[scheme];
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -72,7 +75,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || (!fontsLoaded && !fontsFailed)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -92,8 +95,22 @@ export default function RootLayout() {
                       screenOptions={{
                         headerShown: false,
                         ...platformStackOptions,
+                        contentStyle: { backgroundColor: colors.background },
                       }}
-                    />
+                    >
+                      <Stack.Screen
+                        name="index"
+                        options={{
+                          headerShown: true,
+                          title: "Vault",
+                          headerLargeTitleEnabled: true,
+                          headerShadowVisible: false,
+                          headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+                          headerTitleStyle: { fontFamily: font.bold, color: colors.foreground },
+                          headerLargeTitleStyle: { fontFamily: font.bold, color: colors.foreground },
+                        }}
+                      />
+                    </Stack>
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
