@@ -16,9 +16,9 @@ function initials(name: string): string {
     .join("");
 }
 
-export function CardTile({ card, width }: { card: VaultCard; width: number }) {
+export function CardTile({ card, width, meta }: { card: VaultCard; width: number; meta?: string }) {
   const detail = [card.year, card.setName ?? card.manufacturer].filter(Boolean).join(" ");
-  const label = [card.player, detail, card.estimatedValue != null ? `estimated ${money(card.estimatedValue)}` : "no value yet"]
+  const label = [card.player, detail, meta, card.estimatedValue != null ? `estimated ${money(card.estimatedValue)}` : "no value yet"]
     .filter(Boolean)
     .join(", ");
   return (
@@ -39,6 +39,11 @@ export function CardTile({ card, width }: { card: VaultCard; width: number }) {
       {detail ? (
         <Text numberOfLines={1} variant="caption" className="text-[13px] leading-[18px]">
           {detail}
+        </Text>
+      ) : null}
+      {meta ? (
+        <Text numberOfLines={1} className="text-[12px] leading-[16px] text-muted-foreground">
+          {meta}
         </Text>
       ) : null}
       <Text

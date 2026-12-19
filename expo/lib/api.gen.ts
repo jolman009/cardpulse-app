@@ -46,6 +46,7 @@ export interface GetVaultSummaryOutput {
   cardCount: number;
   valuedCount: number;
   estimatedTotal: number;
+  valueSeries: number[];
 }
 export function getVaultSummary(): Promise<GetVaultSummaryOutput> {
   return api.get<GetVaultSummaryOutput>(`/api/public/vault-summary`);
@@ -77,6 +78,7 @@ export function identifyCardPhotos(input: IdentifyCardPhotosInput): Promise<Iden
 
 export interface ListCardsInput {
   offset?: number;
+  limit?: number;
   q?: string;
   status?: "all" | "forTrade" | "graded" | "raw";
   sport?: string;
@@ -98,6 +100,7 @@ export interface ListCardsOutput {
     estimatedValue: number | null;
     valueNote: string | null;
     forTrade: boolean;
+    verificationLabel: string;
     photoUrl: string | null;
     createdAt: string;
   }[];

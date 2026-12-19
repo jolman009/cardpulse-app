@@ -5,10 +5,11 @@ import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { SCAN_SPORTS, scanVerification } from "@/lib/api-schemas/scan";
 import { cardSearchFilter } from "@/lib/card-search";
 import { FILED_SPORTS, findSportContainer } from "@/lib/sport-container";
+import { verificationLabel } from "@/lib/value-series";
 
 const PAGE_SIZE = 50;
 const COLUMNS =
-  "id, player, team, year, manufacturer, set_name, card_number, category, grading_company, grade, estimated_value, value_note, for_trade, front_path, created_at" as const;
+  "id, player, team, year, manufacturer, set_name, card_number, category, grading_company, grade, estimated_value, value_note, for_trade, verification, front_path, created_at" as const;
 const IN_CONTAINER = `${COLUMNS}, card_containers!inner(container_id)` as const;
 
 const Card = z.object({
@@ -25,6 +26,7 @@ const Card = z.object({
   estimatedValue: z.number().nullable(),
   valueNote: z.string().nullable(),
   forTrade: z.boolean(),
+  verificationLabel: z.string(),
   photoUrl: z.string().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
 });
@@ -48,6 +50,8 @@ export const Route = createFileRoute("/api/public/cards")({
         name: "listCards",
         input: z.object({
           offset: z.number().int().min(0).optional(),
+          // Short lists such as Home's top holdings ask for fewer than a full page.
+          limit: z.number().int().min(1).max(PAGE_SIZE).optional(),
           q: z.string().max(100).optional(),
           status: z.enum(["all", "forTrade", "graded", "raw"]).optional(),
           sport: z.string().max(40).optional(),
@@ -57,6 +61,7 @@ export const Route = createFileRoute("/api/public/cards")({
         output: z.object({ cards: z.array(Card), total: z.number(), nextOffset: z.number().nullable() }),
         handler: async ({ input, supabase }) => {
           const offset = input.offset ?? 0;
+          const size = input.limit ?? PAGE_SIZE;
           const plain = () => supabase.from("cards").select(COLUMNS, { count: "exact" });
           // A binder or box is an inner join on its links, so paging and the count stay in the database.
           let query = input.containerId
@@ -83,7 +88,7 @@ export const Route = createFileRoute("/api/public/cards")({
                 : input.sort === "player"
                   ? query.order("player", { ascending: true })
                   : query.order("created_at", { ascending: false });
-          const { data, error, count } = await sorted.order("id", { ascending: false }).range(offset, offset + PAGE_SIZE - 1);
+          const { data, error, count } = await sorted.order("id", { ascending: false }).range(offset, offset + size - 1);
           if (error) throw error;
 
           const paths = data.map((row) => row.front_path).filter((path): path is string => Boolean(path));
@@ -112,11 +117,12 @@ export const Route = createFileRoute("/api/public/cards")({
               estimatedValue: row.estimated_value,
               valueNote: row.value_note,
               forTrade: row.for_trade,
+              verificationLabel: verificationLabel(row.verification),
               photoUrl: row.front_path ? (urls.get(row.front_path) ?? null) : null,
               createdAt: new Date(row.created_at).toISOString(),
             })),
             total,
-            nextOffset: data.length === PAGE_SIZE && next < total ? next : null,
+            nextOffset: data.length === size && next < total ? next : null,
           };
         },
       }),

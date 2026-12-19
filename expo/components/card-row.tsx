@@ -9,9 +9,9 @@ import type { VaultCard } from "./card-tile";
 const THUMB = 44;
 
 /** One card as a compact list row: small photo, player, set and value. */
-export function CardRow({ card }: { card: VaultCard }) {
+export function CardRow({ card, meta }: { card: VaultCard; meta?: string }) {
   const detail = [card.year, card.setName ?? card.manufacturer].filter(Boolean).join(" ");
-  const label = [card.player, detail, card.estimatedValue != null ? `estimated ${money(card.estimatedValue)}` : "no value yet"]
+  const label = [card.player, detail, meta, card.estimatedValue != null ? `estimated ${money(card.estimatedValue)}` : "no value yet"]
     .filter(Boolean)
     .join(", ");
   return (
@@ -31,6 +31,11 @@ export function CardRow({ card }: { card: VaultCard }) {
         {detail ? (
           <Text numberOfLines={1} variant="caption" className="text-[13px] leading-[18px]">
             {detail}
+          </Text>
+        ) : null}
+        {meta ? (
+          <Text numberOfLines={1} className="text-[12px] leading-[16px] text-muted-foreground">
+            {meta}
           </Text>
         ) : null}
       </View>

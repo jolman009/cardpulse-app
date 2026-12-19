@@ -57,6 +57,8 @@
 - [x] Phone app: bottom tabs (Home, Scan, Vault, Trade, Me) with Home summary and account screen
 - [x] Phone app: Vault search, status and sport filters, binder/box selection, sorting and grid/list view
 - [x] Phone app: Scan tab (camera or library photo, AI identification, review form, save to Vault with sport filing); checked in Quick view in both themes
+- [x] Phone app: Home tab matches the website Home (value history bars, Analytics and Vault Advisor links, top holdings, recently added, scan prompt when empty); checked in Quick view in both themes
+- [ ] Phone app: card detail, Analytics and Vault Advisor screens (Home opens the last two on cardpulse.app; cards are not tappable yet)
 - [ ] Phone app: build the Trade Desk screen (tab currently points to cardpulse.app)
 - [ ] Phone app Scan: confirm the camera, permission prompt and 5:7 crop on Android, then add card-shaped cropping on iPhone and the parallel picker
 - [ ] Phone app: confirm the tab bar on Android and iPhone while signed in
