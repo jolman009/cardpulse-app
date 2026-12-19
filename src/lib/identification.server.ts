@@ -44,7 +44,7 @@ function parseJson(text: string) {
 }
 
 /** Shared by the website's scan and the phone app's scan, so both send the same instruction and photos. */
-export async function identifyCardPhotos(data: { front: string; back?: string | null; variations?: boolean }): Promise<unknown> {
+export async function identifyCardPhotos(data: { front: string; back?: string | null | undefined; variations?: boolean | undefined }): Promise<unknown> {
   // Batch and phone scans never show parallels, so they pass variations: false and skip paying for that output.
   const wantVariations = data.variations !== false;
   const content: IdentificationContent[] = [
