@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "CardPulse: Card Scanner",
+        "subtitle": "Scan Sports Cards to Collect",
+        "description": "Turn a photo into a saved collection.\n\nPoint your camera at the front of a sports card, or pick a photo from your library, and CardPulse reads the card for you in a few seconds. Review the details it finds, including the sport, then save the card.\n\nEvery card you add lands in your Home tab under Recently added, so your latest finds are always at the top.\n\nSign in to keep your collection tied to your account, and browse it any time from the Vault tab.\n\nBuilt for collectors who want less typing and more time with their cards.",
+        "keywords": [
+          "baseball",
+          "basketball",
+          "football",
+          "hockey",
+          "collection",
+          "collector",
+          "identify",
+          "vault",
+          "photo",
+          "catalog"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "CardPulse: Card Scanner",
+        "shortDescription": "Scan sports cards with your camera and build a collection you can browse.",
+        "fullDescription": "CardPulse helps collectors turn a quick photo into a saved card. Take a picture of the front of a card, or choose an image from your photo library, and the app reads it in a few seconds.\n\nScan and review\nOpen the Scan tab, photograph your card, and wait while the card is identified. A review screen lets you check the details it found, including the sport, before anything is saved.\n\nKeep your cards organized\nEach saved card appears on the Home tab under Recently added, so your newest additions are easy to find. When you have nothing saved yet, the screen points you back to the Scan tab to get started.\n\nYour account, your collection\nSign in to keep your cards connected to your profile. You can browse what you have collected from the Vault tab.\n\nWhy collectors like it\nIt is a simple way to catalog sports cards, skip manual data entry, and keep a growing collection tidy. Snap a photo, confirm the details, and move on to the next card.\n\nDownload it and start scanning your first card today."
+      }
+    }
+  }
+}
