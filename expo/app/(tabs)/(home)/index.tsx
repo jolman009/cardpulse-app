@@ -2,6 +2,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, Linking, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
+import { CardLink } from "@/components/card-link";
 import { CardRow } from "@/components/card-row";
 import { CardTile, type VaultCard } from "@/components/card-tile";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -167,7 +168,11 @@ export default function HomeScreen() {
             keyExtractor={(card) => card.id}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: space.stack, gap: space.item }}
-            renderItem={({ item }) => <CardTile card={item} width={TILE} meta={cardMeta(item)} />}
+            renderItem={({ item }) => (
+              <CardLink card={item} style={{ width: TILE }}>
+                <CardTile card={item} width={TILE} meta={cardMeta(item)} />
+              </CardLink>
+            )}
           />
 
           <Text accessibilityRole="header" className="mt-group px-margin font-display text-[20px] leading-[26px] text-foreground">
@@ -175,7 +180,9 @@ export default function HomeScreen() {
           </Text>
           <View className="mt-stack gap-stack px-margin">
             {recent.map((card) => (
-              <CardRow key={card.id} card={card} meta={cardMeta(card)} />
+              <CardLink key={card.id} card={card}>
+                <CardRow card={card} meta={cardMeta(card)} />
+              </CardLink>
             ))}
           </View>
         </>

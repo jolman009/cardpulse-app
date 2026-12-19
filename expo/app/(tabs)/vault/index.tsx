@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, View } from "react-native";
 
+import { CardLink } from "@/components/card-link";
 import { CardRow } from "@/components/card-row";
 import { CardTile, type VaultCard } from "@/components/card-tile";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -283,7 +284,17 @@ export default function VaultScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.pulse} />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.6}
-        renderItem={({ item }) => (view === "grid" ? <CardTile card={item} width={grid.width} /> : <CardRow card={item} />)}
+        renderItem={({ item }) =>
+          view === "grid" ? (
+            <CardLink card={item} style={{ width: grid.width }}>
+              <CardTile card={item} width={grid.width} />
+            </CardLink>
+          ) : (
+            <CardLink card={item}>
+              <CardRow card={item} />
+            </CardLink>
+          )
+        }
         ListHeaderComponent={header}
         ListHeaderComponentStyle={{ zIndex: 1 }}
         ListEmptyComponent={

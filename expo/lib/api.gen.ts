@@ -42,6 +42,48 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/account`);
 }
 
+export interface GetCardInput {
+  id: string;
+}
+export interface GetCardOutput {
+  id: string;
+  player: string;
+  team: string | null;
+  year: number | null;
+  manufacturer: string | null;
+  setName: string | null;
+  cardNumber: string | null;
+  category: string | null;
+  condition: string | null;
+  gradingCompany: string | null;
+  grade: string | null;
+  certNumber: string | null;
+  verificationLabel: string;
+  forTrade: boolean;
+  purchasePrice: number | null;
+  estimatedValue: number | null;
+  valueSourceLabel: string | null;
+  valueNote: string | null;
+  notes: string | null;
+  frontPhotoUrl: string | null;
+  backPhotoUrl: string | null;
+  containers: {
+    id: string;
+    name: string;
+    kind: string;
+  }[];
+  valueHistory: {
+    value: number;
+    sourceLabel: string;
+    recordedAt: string;
+  }[];
+  createdAt: string;
+}
+export function getCard(input: GetCardInput): Promise<GetCardOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetCardOutput>(`/api/public/cards/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetVaultSummaryOutput {
   cardCount: number;
   valuedCount: number;

@@ -6,8 +6,8 @@ const HEIGHT = 56;
 const SLOTS = 12;
 const RECENT = 3;
 
-/** The collection total after each of the latest value updates; the newest three bars are highlighted. */
-export function ValueBars({ series }: { series: number[] }) {
+/** A value after each of its latest updates (the collection total by default); the newest three bars are highlighted. */
+export function ValueBars({ series, subject = "Collection value" }: { series: number[]; subject?: string }) {
   const bars = series.slice(-SLOTS);
   const max = Math.max(1, ...bars);
   const first = bars[0];
@@ -15,7 +15,7 @@ export function ValueBars({ series }: { series: number[] }) {
   const label =
     first == null || last == null
       ? "No value history yet"
-      : `Collection value over the last ${bars.length} value updates, from ${money(first)} to ${money(last)}`;
+      : `${subject} over the last ${bars.length} value updates, from ${money(first)} to ${money(last)}`;
   return (
     <View className="flex-row items-end gap-[6px]" style={{ height: HEIGHT }} accessible accessibilityRole="image" accessibilityLabel={label}>
       {bars.length === 0

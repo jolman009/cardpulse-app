@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { valueSeries, verificationLabel } from "@/lib/value-series";
+import { valueSeries, valueSourceLabel, verificationLabel } from "@/lib/value-series";
 
 describe("valueSeries", () => {
   it("replaces a card's earlier value instead of adding to it", () => {
@@ -27,5 +27,14 @@ describe("verificationLabel", () => {
     expect(verificationLabel("graded")).toBe("Graded");
     expect(verificationLabel("something_new")).toBe("Unverified");
     expect(verificationLabel(null)).toBe("Unverified");
+  });
+});
+
+describe("valueSourceLabel", () => {
+  it("labels AI estimates and asking prices as what they are", () => {
+    expect(valueSourceLabel("ai_estimate")).toBe("AI estimate");
+    expect(valueSourceLabel("ebay_asking")).toBe("eBay asking price");
+    expect(valueSourceLabel("user")).toBe("Your value");
+    expect(valueSourceLabel("mystery")).toBe("Estimate");
   });
 });

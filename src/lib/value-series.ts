@@ -35,3 +35,14 @@ const LABELS: Record<string, string> = {
 export function verificationLabel(verification: string | null | undefined): string {
   return LABELS[verification ?? ""] ?? "Unverified";
 }
+
+const SOURCES: Record<string, string> = {
+  ai_estimate: "AI estimate",
+  ebay_asking: "eBay asking price",
+  user: "Your value",
+};
+
+/** Where a saved value came from. An unknown source is never passed off as a sale or an appraisal. */
+export function valueSourceLabel(source: string | null | undefined): string {
+  return SOURCES[source ?? ""] ?? "Estimate";
+}
