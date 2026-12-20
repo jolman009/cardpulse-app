@@ -3,7 +3,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { View } from "react-native";
 
 import { usePlatformTabsOptions } from "@/components/native/tabsOptions";
-import { useSession } from "@/lib/supabase-auth";
+import { useSession } from "@/lib/sample-data";
 import { tabs } from "@/lib/tabs";
 import { useThemeColors } from "@/lib/theme";
 

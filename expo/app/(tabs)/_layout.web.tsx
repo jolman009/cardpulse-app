@@ -4,7 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { View } from "react-native";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
-import { useSession } from "@/lib/supabase-auth";
+import { useSession } from "@/lib/sample-data";
 import { tabs } from "@/lib/tabs";
 import { useThemeColors } from "@/lib/theme";
 

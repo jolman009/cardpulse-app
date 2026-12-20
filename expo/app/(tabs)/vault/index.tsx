@@ -10,7 +10,8 @@ import { HeaderActions, MenuButton, SegmentedControl } from "@/components/native
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { type ListCardsInput, type ListContainersOutput, listCards, listContainers } from "@/lib/api.gen";
+import type { ListCardsInput, ListContainersOutput } from "@/lib/api.gen";
+import { listCards, listContainers } from "@/lib/sample-data";
 import { useColumns } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { vaultVersion } from "@/lib/scan-draft";

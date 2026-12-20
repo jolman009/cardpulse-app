@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { lovable, NativeSignInError } from "@/integrations/lovable";
 import { readable } from "@/lib/layout";
-import { signIn, useSession } from "@/lib/supabase-auth";
+import { useSession } from "@/lib/sample-data";
+import { signIn } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 
 export default function SignInScreen() {

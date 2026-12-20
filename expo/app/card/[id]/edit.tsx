@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, getCard, updateCard } from "@/lib/api.gen";
+import { ApiError, updateCard } from "@/lib/api.gen";
+import { getCard, useSession } from "@/lib/sample-data";
 import { type EditFields, fieldsFromCard, toUpdateCardInput, valueChanged } from "@/lib/card-edit";
 import { storeCard, useStoredCard } from "@/lib/card-store";
 import { success } from "@/lib/haptics";
@@ -16,7 +17,6 @@ import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { markVaultChanged } from "@/lib/scan-draft";
 import { type FieldErrors, SPORTS, validateFields } from "@/lib/scan-form";
-import { useSession } from "@/lib/supabase-auth";
 import { font, space, useThemeColors } from "@/lib/theme";
 
 type TextField = Exclude<keyof EditFields, "category" | "notes" | "forTrade">;

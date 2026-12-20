@@ -65,3 +65,5 @@
 - [ ] Phone app: build the Trade Desk screen (tab currently points to cardpulse.app)
 - [ ] Phone app Scan: confirm the camera, permission prompt and 5:7 crop on Android, then add card-shaped cropping on iPhone and the parallel picker
 - [ ] Phone app: confirm the tab bar on Android and iPhone while signed in
+- [x] App Store screenshot 1 (Home, 1290x2796) in expo/assets/app-store/, captured on the iPhone simulator with made-up sample cards
+- [x] Google Play screenshots 1-2 (Home, Vault, 1080x1920) in expo/assets/play/, captured in Quick view with made-up sample cards; Play prefers at least 4, plus a feature graphic and 512px icon

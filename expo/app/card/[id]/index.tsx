@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ValueBars } from "@/components/value-bars";
-import { ApiError, type CheckCardEbayPricesOutput, checkCardEbayPrices, getCard, refreshCardEstimate } from "@/lib/api.gen";
+import { ApiError, type CheckCardEbayPricesOutput, checkCardEbayPrices, refreshCardEstimate } from "@/lib/api.gen";
+import { getCard, useSession } from "@/lib/sample-data";
 import { gainLine, setLine } from "@/lib/card-detail";
 import { storeCard, useStoredCard } from "@/lib/card-store";
 import { success } from "@/lib/haptics";
@@ -17,7 +18,6 @@ import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { money } from "@/lib/money";
 import { markVaultChanged } from "@/lib/scan-draft";
-import { useSession } from "@/lib/supabase-auth";
 import { font, space, useThemeColors } from "@/lib/theme";
 
 type Status = "loading" | "ready" | "missing" | "failed" | "unavailable";

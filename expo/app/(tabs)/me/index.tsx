@@ -7,7 +7,7 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
-import { useSession } from "@/lib/supabase-auth";
+import { useSession } from "@/lib/sample-data";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
