@@ -38,18 +38,13 @@ export const Route = createFileRoute("/api/public/cards/$id/estimate")({
           if (result.estimated_value == null)
             throw apiError(422, "No estimate is available for this card.");
 
-          const { loadCardDetail, saveCardValue } = await import("@/lib/card-detail.server");
+          const { loadCardDetail } = await import("@/lib/card-detail.server");
+          const { saveCardValue } = await import("@/lib/card-value");
           const value = Math.round(result.estimated_value * 100) / 100;
-          const note = await saveCardValue(
-            supabase,
-            input.id,
-            value,
-            "ai_estimate",
-            result.value_note,
-          );
+          await saveCardValue(supabase, input.id, value, "ai_estimate", result.value_note);
           const detail = await loadCardDetail(supabase, input.id);
           if (!detail) throw apiError(404, "Card not found");
-          return { card: detail, note };
+          return { card: detail, note: null };
         },
       }),
     ),

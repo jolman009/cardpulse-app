@@ -168,7 +168,7 @@ export const Route = createFileRoute("/api/public/cards")({
           };
           const source = input.valueSource ?? "ai_estimate";
 
-          let card: { id: string; category: string | null; estimated_value: number | null };
+          let card: { id: string; category: string | null };
           try {
             const front_path = await upload(input.frontPhoto, "front");
             const back_path = await upload(input.backPhoto, "back");
@@ -187,14 +187,11 @@ export const Route = createFileRoute("/api/public/cards")({
                 cert_number: blank(input.certNumber),
                 category: input.category ?? null,
                 purchase_price: input.purchasePrice ?? null,
-                estimated_value: input.estimatedValue ?? null,
-                // The note explains what the AI assumed, so it is dropped when the collector typed the value.
-                value_note: source === "ai_estimate" && input.estimatedValue != null ? blank(input.valueNote) : null,
                 verification: scanVerification(input.gradingCompany, input.grade),
                 front_path,
                 back_path,
               })
-              .select("id, category, estimated_value")
+              .select("id, category")
               .single();
             if (error) throw error;
             card = data;
@@ -206,9 +203,15 @@ export const Route = createFileRoute("/api/public/cards")({
 
           // From here the card is saved: a failure below must not look like a failed save and invite a duplicate.
           let filingNote: string | null = null;
-          if (card.estimated_value != null) {
-            const { error } = await supabase.from("valuations").insert({ card_id: card.id, value: card.estimated_value, source });
-            if (error) filingNote = "Saved, but its value history could not be started.";
+          if (input.estimatedValue != null) {
+            const { saveCardValue, VALUE_NOT_SAVED } = await import("@/lib/card-value");
+            try {
+              // The value, its note and its first history entry are saved together or not at all.
+              // The note explains what the AI assumed, so it is dropped when the collector typed the value.
+              await saveCardValue(supabase, card.id, input.estimatedValue, source, source === "ai_estimate" ? blank(input.valueNote) : null);
+            } catch {
+              filingNote = VALUE_NOT_SAVED;
+            }
           }
 
           let containerName: string | null = null;

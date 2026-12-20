@@ -8,6 +8,7 @@ import { CameraCapture } from "@/components/camera-capture";
 import { PhotoCropper } from "@/components/photo-cropper";
 import { identifyCard, type Identified } from "@/lib/ai.functions";
 import { prepareIdentificationPhotos } from "@/lib/ai-photo";
+import { saveCardValue } from "@/lib/card-value";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
 import { addSavedCardToSportContainer } from "@/lib/containers";
 import { supabase } from "@/integrations/supabase/client";
@@ -78,11 +79,12 @@ function Batch() {
     setSaving(true);
     let saved = 0;
     let valued = 0;
+    let unvalued = 0;
     let filed = 0;
     const filingWarnings = new Set<string>();
     try {
       for (const it of ready) {
-        const { confidence: _c, variations: _v, ...r } = it.result!;
+        const { confidence: _c, variations: _v, estimated_value: aiValue, value_note: aiNote, ...r } = it.result!;
         const front_path = await uploadPhoto(user.id, it.front, "front");
         const back_path = it.back ? await uploadPhoto(user.id, it.back, "back") : null;
         const graded = !!r.grading_company && !!r.grade;
@@ -92,16 +94,26 @@ function Batch() {
           .select()
           .single();
         if (error) throw error;
-        if (data.estimated_value != null) await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
+        // The value, its note and its first history entry save together or not at all.
+        let hasValue = false;
+        if (aiValue != null) {
+          try {
+            await saveCardValue(supabase, data.id, aiValue, "ai_estimate", aiNote ?? null);
+            hasValue = true;
+          } catch {
+            unvalued++;
+          }
+        }
         const filing = await addSavedCardToSportContainer(data);
         if (filing.containerName) filed++;
         if (filing.warning) filingWarnings.add(filing.warning);
         setItems((xs) => xs.filter((x) => x.id !== it.id));
         saved++;
-        if (data.estimated_value != null) valued++;
+        if (hasValue) valued++;
       }
       if (saved > 0) window.gtag?.("event", "save_card", { method: "batch", cards: saved, cards_with_value: valued, has_value: valued > 0 });
       toast.success(`Added ${saved} card${saved === 1 ? "" : "s"} to vault${filed ? ` · ${filed} filed by sport` : ""}`);
+      if (unvalued > 0) toast.warning(`${unvalued} card${unvalued === 1 ? " was" : "s were"} saved without a value. Add it from the card's page.`);
       await qc.invalidateQueries();
       navigate({ to: "/vault" });
     } catch (e) {

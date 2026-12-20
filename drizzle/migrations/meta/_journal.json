@@ -36,6 +36,13 @@
       "when": 1797328225278,
       "tag": "0004_cards_for_trade",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797733503786,
+      "tag": "0005_save_card_value",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { estimateValue } from "@/lib/ai.functions";
 import { ebayAskingPrice } from "@/lib/ebay.functions";
+import { saveCardValue } from "@/lib/card-value";
 import { usd, type Card } from "@/lib/cards";
 
 type Result = { card: Card; status: "pending" | "done" | "failed"; value?: number; note?: string; source?: "ebay_asking" | "ai"; error?: string; keep: boolean };
@@ -56,12 +57,19 @@ export function BatchRefresh({ cards, onClose }: { cards: Card[]; onClose: () =>
   async function apply() {
     setPhase("saving");
     const chosen = rows.filter((r) => r.status === "done" && r.keep && r.value != null);
+    let updated = 0;
     for (const r of chosen) {
-      await supabase.from("cards").update({ estimated_value: r.value!, value_note: r.note ?? null }).eq("id", r.card.id);
-      await supabase.from("valuations").insert({ card_id: r.card.id, value: r.value!, ...(r.source === "ebay_asking" ? { source: "ebay_asking" } : {}) });
+      try {
+        await saveCardValue(supabase, r.card.id, r.value!, r.source === "ebay_asking" ? "ebay_asking" : "ai_estimate", r.note ?? null);
+        updated++;
+      } catch {
+        // This card keeps its old value and history; the rest still save.
+      }
     }
     await qc.invalidateQueries();
-    toast.success(`Updated ${chosen.length} card${chosen.length === 1 ? "" : "s"}`);
+    const failed = chosen.length - updated;
+    if (updated > 0) toast.success(`Updated ${updated} card${updated === 1 ? "" : "s"}`);
+    if (failed > 0) toast.error(`${failed} card${failed === 1 ? "" : "s"} could not be updated and kept ${failed === 1 ? "its" : "their"} old value`);
     onClose();
   }
 

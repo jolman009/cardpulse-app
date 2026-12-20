@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { valueEdit } from "@/lib/api-schemas/card";
+import { clearCardValue, saveCardValue } from "@/lib/card-value";
 import { cardTitle, type Card } from "@/lib/cards";
 
 const num = (s: string) => (s.trim() === "" ? null : Number(s));
@@ -25,20 +27,23 @@ export function QuickValue({ card, onClose }: { card: Card; onClose: () => void 
       return;
     }
     setBusy(true);
-    const valueChanged = v != null && v !== (card.estimated_value == null ? null : Number(card.estimated_value));
-    const patch: Partial<Card> = {
-      purchase_price: p,
-      grading_company: company.trim() || null,
-      grade: grade.trim() || null,
-      estimated_value: v,
-    };
-    if (valueChanged) patch.value_note = "Your value (entered by you).";
-    const { error } = await supabase.from("cards").update(patch as never).eq("id", card.id);
-    if (!error && valueChanged) {
-      await supabase.from("valuations").insert({ card_id: card.id, value: v, source: "user" });
+    const change = valueEdit(card.estimated_value == null ? null : Number(card.estimated_value), v);
+    try {
+      const { error } = await supabase
+        .from("cards")
+        .update({ purchase_price: p, grading_company: company.trim() || null, grade: grade.trim() || null })
+        .eq("id", card.id);
+      if (error) throw error;
+      // The value and its history entry are saved together, or the value is cleared, in one step.
+      if (change === "set" && v != null) await saveCardValue(supabase, card.id, v, "user", "Your value (entered by you).");
+      if (change === "clear") await clearCardValue(supabase, card.id);
+    } catch (e) {
+      await qc.invalidateQueries();
+      toast.error(e instanceof Error ? e.message : "Could not update this card");
+      return;
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries();
     toast.success("Card updated");
     onClose();

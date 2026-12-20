@@ -84,25 +84,3 @@ export async function loadCardDetail(
     createdAt: new Date(card.created_at).toISOString(),
   };
 }
-
-const HISTORY_NOTE = "The value was saved, but its value history could not be updated.";
-
-/**
- * Saves a new current value and appends it to the card's value history with its source. The value is saved first;
- * a history failure is returned as a note, never reported as a complete save or as a failed one.
- */
-export async function saveCardValue(
-  supabase: SupabaseClient<Database>,
-  id: string,
-  value: number,
-  source: "ai_estimate" | "ebay_asking" | "user",
-  note: string | null,
-): Promise<string | null> {
-  const saved = await supabase
-    .from("cards")
-    .update({ estimated_value: value, value_note: note })
-    .eq("id", id);
-  if (saved.error) throw saved.error;
-  const history = await supabase.from("valuations").insert({ card_id: id, value, source });
-  return history.error ? HISTORY_NOTE : null;
-}

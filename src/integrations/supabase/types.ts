@@ -263,6 +263,15 @@ export type Database = {
     }
     Functions: {
       get_shared_collection: { Args: { share_token: string }; Returns: Json }
+      save_card_value: {
+        Args: {
+          p_card_id: string
+          p_note?: string
+          p_source: string
+          p_value: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       container_type: "binder" | "box" | "slab_case" | "collection"

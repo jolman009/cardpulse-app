@@ -24,7 +24,8 @@ export const Route = createFileRoute("/api/public/cards/$id")({
         input: CardEdit,
         output: CardChange,
         handler: async ({ input, supabase }) => {
-          const { loadCardDetail, saveCardValue } = await import("@/lib/card-detail.server");
+          const { loadCardDetail } = await import("@/lib/card-detail.server");
+          const { clearCardValue, saveCardValue } = await import("@/lib/card-value");
           const current = await supabase
             .from("cards")
             .select("id, estimated_value")
@@ -53,18 +54,18 @@ export const Route = createFileRoute("/api/public/cards/$id")({
             purchase_price: input.purchasePrice,
             notes: blank(input.notes),
             for_trade: input.forTrade,
-            // Clearing a value also drops the explanation that went with it; its past history stays.
-            ...(value === "clear" ? { estimated_value: null, value_note: null } : {}),
           });
           if (Object.keys(changes).length > 0) {
             const { error } = await supabase.from("cards").update(changes).eq("id", input.id);
             if (error) throw error;
           }
           // A typed amount is the collector's own value, so the earlier AI or eBay explanation no longer applies.
-          const note =
-            value === "set" && input.estimatedValue != null
-              ? await saveCardValue(supabase, input.id, input.estimatedValue, "user", null)
-              : null;
+          // The value and its history entry are saved together, so there is no partial save to report.
+          if (value === "set" && input.estimatedValue != null)
+            await saveCardValue(supabase, input.id, input.estimatedValue, "user", null);
+          // Clearing a value also drops the explanation that went with it; its past history stays.
+          if (value === "clear") await clearCardValue(supabase, input.id);
+          const note = null;
 
           const card = await loadCardDetail(supabase, input.id);
           if (!card) throw apiError(404, "Card not found");

@@ -52,23 +52,22 @@ export const Route = createFileRoute("/api/public/cards/$id/ebay")({
             throw apiError(502, "eBay prices are not available right now.");
           }
 
-          const { loadCardDetail, saveCardValue } = await import("@/lib/card-detail.server");
+          const { loadCardDetail } = await import("@/lib/card-detail.server");
+          const { saveCardValue } = await import("@/lib/card-value");
           // Like the website, a found median becomes the card's current value, labeled as an asking price.
-          const note =
-            found.median != null && found.low != null && found.high != null
-              ? await saveCardValue(
-                  supabase,
-                  input.id,
-                  found.median,
-                  "ebay_asking",
-                  ebayNote(found.count, found.low, found.high),
-                )
-              : null;
+          if (found.median != null && found.low != null && found.high != null)
+            await saveCardValue(
+              supabase,
+              input.id,
+              found.median,
+              "ebay_asking",
+              ebayNote(found.count, found.low, found.high),
+            );
           const detail = await loadCardDetail(supabase, input.id);
           if (!detail) throw apiError(404, "Card not found");
           return {
             card: detail,
-            note,
+            note: null,
             median: found.median,
             low: found.low,
             high: found.high,

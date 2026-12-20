@@ -9,6 +9,7 @@ import { PhotoCropper } from "@/components/photo-cropper";
 import { CardForm, type CardDraft } from "@/components/card-form";
 import { identifyCard, type Variation } from "@/lib/ai.functions";
 import { prepareIdentificationPhotos } from "@/lib/ai-photo";
+import { saveCardValue, VALUE_NOT_SAVED } from "@/lib/card-value";
 import { fileToDataUrl, uploadPhoto, usd } from "@/lib/cards";
 import { addSavedCardToSportContainer } from "@/lib/containers";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,6 +46,8 @@ function Scan() {
   const [busy, setBusy] = useState<"id" | "save" | null>(null);
   const [cam, setCam] = useState<"front" | "back" | null>(null);
   const [crop, setCrop] = useState<{ src: string; side: "front" | "back" } | null>(null);
+  // The amount the AI last suggested; a different amount at save time was typed by the collector.
+  const aiSuggested = useRef<number | null>(null);
   const frontRef = useRef<HTMLInputElement>(null);
   const backRef = useRef<HTMLInputElement>(null);
 
@@ -68,6 +71,7 @@ function Scan() {
       setPicked(null);
       setConfidence(typeof conf === "number" ? conf : null);
       const graded = !!rest.grading_company && !!rest.grade;
+      aiSuggested.current = rest.estimated_value ?? null;
       setDraft({ ...EMPTY, ...rest, player: rest.player ?? "", verification: graded ? "graded" : "unverified" });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Identification failed");
@@ -80,6 +84,7 @@ function Scan() {
     if (!draft) return;
     setPicked(v.name);
     const isBase = /^base$/i.test(v.name.trim());
+    if (v.estimated_value != null) aiSuggested.current = v.estimated_value;
     setDraft({
       ...draft,
       set_name: [baseSet, isBase ? "" : v.name].filter(Boolean).join(" ") || null,
@@ -94,15 +99,25 @@ function Scan() {
     try {
       const front_path = front ? await uploadPhoto(user.id, front, "front") : null;
       const back_path = back ? await uploadPhoto(user.id, back, "back") : null;
-      const { data, error } = await supabase.from("cards").insert({ ...draft, front_path, back_path }).select().single();
+      // The card is saved first without a value; the value, its note and its first history entry then save together.
+      const { estimated_value: amount, value_note: aiNote, ...details } = draft;
+      const fromAi = amount != null && aiSuggested.current != null && Math.abs(Number(amount) - aiSuggested.current) < 0.005;
+      const { data, error } = await supabase.from("cards").insert({ ...details, front_path, back_path }).select().single();
       if (error) throw error;
-      if (data.estimated_value != null) {
-        await supabase.from("valuations").insert({ card_id: data.id, value: data.estimated_value });
+      let valueWarning: string | null = null;
+      if (amount != null) {
+        try {
+          // A typed amount is the collector's own value, so the AI's explanation is dropped with it.
+          await saveCardValue(supabase, data.id, Number(amount), fromAi ? "ai_estimate" : "user", fromAi ? (aiNote ?? null) : null);
+        } catch {
+          valueWarning = VALUE_NOT_SAVED;
+        }
       }
       const filing = await addSavedCardToSportContainer(data);
       await qc.invalidateQueries();
-      window.gtag?.("event", "save_card", { method: confidence != null ? "scan" : "manual", cards: 1, has_value: data.estimated_value != null });
+      window.gtag?.("event", "save_card", { method: confidence != null ? "scan" : "manual", cards: 1, has_value: amount != null && !valueWarning });
       toast.success(filing.containerName ? `Added to vault and ${filing.containerName}` : "Added to vault");
+      if (valueWarning) toast.warning(valueWarning);
       if (filing.warning) toast.warning(filing.warning);
       navigate({ to: "/card/$id", params: { id: data.id } });
     } catch (e) {
@@ -162,7 +177,7 @@ function Scan() {
         {!draft && (
           <div className="grid grid-cols-2 gap-3">
             <button
-              onClick={() => setDraft({ ...EMPTY })}
+              onClick={() => { aiSuggested.current = null; setDraft({ ...EMPTY }); }}
               className="h-12 rounded-[10px] border border-border bg-surface text-sm font-semibold"
             >
               Enter manually
@@ -184,7 +199,9 @@ function Scan() {
                 <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-primary">
                   {confidence != null ? `Match · ${Math.round(confidence * 100)}%` : "Manual entry"}
                 </span>
-                <span className="font-mono text-[11px] text-muted-foreground">{usd(draft.estimated_value ?? null)} AI est.</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{usd(draft.estimated_value ?? null)}{" "}
+                  {draft.estimated_value == null || (aiSuggested.current != null && Math.abs(Number(draft.estimated_value) - aiSuggested.current) < 0.005) ? "AI est." : "your value"}
+                </span>
               </div>
               {draft.value_note && <p className="mt-2 text-xs text-muted-foreground">{draft.value_note}</p>}
               <p className="mt-2 text-xs text-muted-foreground">Review every field — AI can misread cards.</p>

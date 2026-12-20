@@ -7,6 +7,8 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { AppShell, Panel, TopBar } from "@/components/app-shell";
 import { CardForm, type CardDraft } from "@/components/card-form";
 import { estimateValue } from "@/lib/ai.functions";
+import { clearCardValue, saveCardValue } from "@/lib/card-value";
+import { valueEdit } from "@/lib/api-schemas/card";
 import { cardQuery, cardTitle, usd, useSignedUrl, valuationsQuery, VERIFICATION_LABEL } from "@/lib/cards";
 import { ebayAskingPrice } from "@/lib/ebay.functions";
 import { ShareSlab } from "@/components/share-slab";
@@ -81,8 +83,7 @@ function Detail() {
       const { player, team, year, manufacturer, set_name, card_number, condition, grading_company, grade } = card;
       const r = await estimate({ data: { player, team, year, manufacturer, set_name, card_number, condition, grading_company, grade } });
       if (r.estimated_value == null) throw new Error("No estimate available for this card");
-      await supabase.from("cards").update({ estimated_value: r.estimated_value, value_note: r.value_note }).eq("id", card.id);
-      await supabase.from("valuations").insert({ card_id: card.id, value: r.estimated_value });
+      await saveCardValue(supabase, card.id, r.estimated_value, "ai_estimate", r.value_note);
       await qc.invalidateQueries();
       toast.success("Estimate updated");
     } catch (e) {
@@ -101,8 +102,7 @@ function Detail() {
       setComps(r);
       if (r.median == null) throw new Error("No matching eBay listings found");
       const note = `eBay asking price (not sold): median of ${r.count} active listings, range ${usd(r.low)}–${usd(r.high)}.`;
-      await supabase.from("cards").update({ estimated_value: r.median, value_note: note }).eq("id", card.id);
-      await supabase.from("valuations").insert({ card_id: card.id, value: r.median, source: "ebay_asking" });
+      await saveCardValue(supabase, card.id, r.median, "ebay_asking", note);
       await qc.invalidateQueries();
       toast.success(`eBay median asking price: ${usd(r.median)}`);
     } catch (e) {
@@ -130,12 +130,22 @@ function Detail() {
   async function saveEdit() {
     if (!editing || !card) return;
     setBusy(true);
-    const { error } = await supabase.from("cards").update(editing).eq("id", card.id);
-    if (!error && editing.estimated_value != null && Number(editing.estimated_value) !== value) {
-      await supabase.from("valuations").insert({ card_id: card.id, value: editing.estimated_value, source: "user" });
+    // Details save on their own; the value is saved together with its history entry, or cleared, in one step.
+    const { estimated_value: typed, value_note: _note, ...details } = editing;
+    const change = valueEdit(value, typed == null ? null : Number(typed));
+    try {
+      const { error } = await supabase.from("cards").update(details).eq("id", card.id);
+      if (error) throw error;
+      // A typed amount is the collector's own value, so the earlier AI or eBay explanation no longer applies.
+      if (change === "set") await saveCardValue(supabase, card.id, Number(typed), "user", null);
+      if (change === "clear") await clearCardValue(supabase, card.id);
+    } catch (e) {
+      await qc.invalidateQueries();
+      toast.error(e instanceof Error ? e.message : "Could not save this card");
+      return;
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries();
     setEditing(null);
     toast.success("Saved");
@@ -233,7 +243,10 @@ function Detail() {
             )}
           </div>
           <p className="mt-2 font-mono text-[10px] text-muted-foreground">
-            {card.value_note ?? "AI estimate based on general market knowledge — not sold-listing data."}
+            {card.value_note ??
+              (vals[vals.length - 1]?.source === "user" && value != null
+                ? "Your value (entered by you)."
+                : "AI estimate based on general market knowledge — not sold-listing data.")}
           </p>
           {paid != null && value != null && (
             <p className="mt-1 font-mono text-[10px] text-muted-foreground">
