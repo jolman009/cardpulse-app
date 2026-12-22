@@ -11,7 +11,7 @@
 
 ## Architecture
 - Website saves and the phone's createCard operation share the pure sport-container matching in src/lib/sport-container.ts (re-exported by containers.ts); prefer a unique exact-name binder, fall back to a unique box, and report filing failures separately from completed card saves to prevent duplicates.
-- Text-only estimateValue delegates to valuation.server.ts using the approved lightweight model, SDK streaming and validated structured output; photo identification retains its independent model to avoid changing scan recognition during valuation tuning.
+- Text-only estimateValue delegates to valuation.server.ts using the approved lightweight model, streaming and validated structured output; photo identification retains its independent model to avoid changing scan recognition during valuation tuning.
 - Single and batch identification use browser-only AI photo copies from src/lib/ai-photo.ts; keep source state for Vault uploads so AI size limits never lower stored photo quality.
 - Agent connection instructions live on the public /connect page linked from the shared footer; derive the MCP URL from the browser origin after hydration so custom domains and previews stay accurate without changing the MCP server.
 - Public legal pages live at /terms and /privacy; the shared footer is rendered once around the root Outlet so legal links remain available on public and signed-in screens without being covered by the bottom tabs.
@@ -26,7 +26,7 @@
 - Signed-in screens live under `src/routes/_authenticated/` and share `AppShell` (bottom tab bar).
 - Camera capture maps its visible guide through object-cover coordinates; a shared browser photo cropper handles scan review and existing Vault photos so saved images match the card boundary.
 - Full-screen camera and crop dialogs portal to document.body to avoid transformed page containers clipping or covering their controls.
-- Pre-grade inspections use Claude (Messages surface) via @lovable.dev/ai-gateway in src/lib/inspect.functions.ts; results append to card_inspections and the ROI verdict is computed in code (src/lib/grading.ts) so the fee rule is testable.
+- Pre-grade inspections use Claude (Messages format) in src/lib/inspect.functions.ts, with photos sent inline by inspection-photo.server.ts; results append to card_inspections and the ROI verdict is computed in code (src/lib/grading.ts) so the fee rule is testable.
 - Vault Advisor recommendations (grade/sell/trade/check first) are computed in code in src/lib/advisor.ts from estimates, latest inspection and latest eBay asking median — deterministic and testable, no extra AI call.
 - Google Analytics 4 loads from the root shell using the connector's public measurement ID; custom GA events (scan_identify, save_card, advisor_tab_view) are called inline via window.gtag?.() in the handlers — no wrapper module.
 - Agent integrations use an OAuth-protected app MCP server with caller-scoped Cloud access; browser-local WebMCP tools stay separate and follow the owning screen's existing controls.
@@ -44,7 +44,9 @@
 
 - identifyCard takes an optional `variations` flag (default on); callers that never show parallels, such as batch scan, pass false — avoids paying for discarded AI output.
 
-- Photo identification uses SDK streaming in identification.server.ts with explicit prompt cache mode and no breakpoints; keep that setting on both single and batch requests to avoid unused cache writes.
+- All AI calls go through src/lib/ai-gateway.server.ts to Vercel AI Gateway with our own AI_GATEWAY_API_KEY, never the Lovable AI Gateway — keeps AI working when hosting leaves Lovable.
+
+- Photo identification uses streaming in identification.server.ts with explicit prompt cache mode and no breakpoints; keep that setting on both single and batch requests to avoid unused cache writes.
 
 - The phone app lives in expo/ and shares the web app's accounts and data; it reads and writes only through zod-declared operations under src/routes/api/public/ and the generated expo/lib/api.gen.ts, keeping its Cloud client for sign-in — installed builds depend on those schemas, so change them additively.
 

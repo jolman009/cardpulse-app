@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ valuation: vi.fn(), stream: vi.fn(), auth: { name: "required-auth" } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: mocks.auth }));
-vi.mock("@lovable.dev/ai-gateway", async (original) => ({ ...await original<typeof import("@lovable.dev/ai-gateway")>(), streamResponse: mocks.stream }));
+vi.mock("@/lib/ai-gateway.server", async (original) => ({ ...await original<typeof import("@/lib/ai-gateway.server")>(), streamResponse: mocks.stream }));
 vi.mock("@/lib/valuation.server", () => ({ lighterValuation: mocks.valuation }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {

@@ -1,4 +1,4 @@
-import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+import { GatewayError, streamResponse } from "./ai-gateway.server";
 
 export type IdentificationContent =
   | { type: "input_text"; text: string }
@@ -24,7 +24,7 @@ export async function identifyPhoto(content: IdentificationContent[]): Promise<s
     return text;
   } catch (error) {
     if (error instanceof GatewayError) {
-      console.error("identification failed", error.code, error.httpStatus, error.ids);
+      console.error("identification failed", error.code, error.httpStatus, error.requestId);
       if (error.httpStatus === 429) throw new Error("Too many requests — try again in a moment.");
       if (error.httpStatus === 402) throw new Error("AI credits are used up for this workspace.");
       throw new Error("AI request failed");

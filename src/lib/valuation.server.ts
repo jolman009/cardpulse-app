@@ -1,4 +1,4 @@
-import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+import { GatewayError, streamResponse } from "./ai-gateway.server";
 import { z } from "zod";
 
 export const valuationResult = z.object({
@@ -43,7 +43,7 @@ export async function lighterValuation(data: Record<string, unknown>) {
     return valuationResult.parse(JSON.parse(text));
   } catch (error) {
     if (error instanceof GatewayError) {
-      console.error("valuation failed", error.code, error.httpStatus, error.ids);
+      console.error("valuation failed", error.code, error.httpStatus, error.requestId);
       if (error.httpStatus === 429) throw new Error("Too many requests — try again in a moment.");
       if (error.httpStatus === 402) throw new Error("AI credits are used up for this workspace.");
       throw new Error("AI estimate failed — please try again.");

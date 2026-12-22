@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ stream: vi.fn() }));
-vi.mock("@lovable.dev/ai-gateway", () => ({ streamResponse: mocks.stream, GatewayError: class extends Error {} }));
+vi.mock("@/lib/ai-gateway.server", () => ({ streamResponse: mocks.stream, GatewayError: class extends Error {} }));
 import { lighterValuation } from "@/lib/valuation.server";
 
 function events(text: string, end = "response.completed") {
