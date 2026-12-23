@@ -67,3 +67,4 @@
 - [ ] Phone app: confirm the tab bar on Android and iPhone while signed in
 - [x] App Store screenshot 1 (Home, 1290x2796) in expo/assets/app-store/, captured on the iPhone simulator with made-up sample cards
 - [x] Google Play screenshots 1-2 (Home, Vault, 1080x1920) in expo/assets/play/, captured in Quick view with made-up sample cards; Play prefers at least 4, plus a feature graphic and 512px icon
+- [x] Landing page redesigned as "The Scan Bench" (scan hero with made-up sample cards, scrolling steps, bento grid, Straight talk, questions); checked on phone and desktop in both themes

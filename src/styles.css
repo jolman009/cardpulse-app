@@ -143,6 +143,56 @@
 @utility animate-live { animation: live-pulse 2s ease-in-out infinite; }
 @utility animate-sweep { animation: sweep 2.4s ease-in-out infinite; }
 
+/* Landing page effects — built from theme tokens only */
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes readout-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float-card {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+@utility glow-field {
+  background-image:
+    radial-gradient(60% 60% at 30% 35%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 70%),
+    radial-gradient(55% 55% at 72% 62%, color-mix(in oklab, var(--pulse) 28%, transparent), transparent 70%);
+  filter: blur(44px);
+}
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 74%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+@utility scan-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--pulse), transparent);
+  box-shadow: 0 0 18px 2px color-mix(in oklab, var(--pulse) 60%, transparent);
+}
+@utility card-shadow {
+  box-shadow: 0 24px 50px -18px color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+@utility animate-marquee { animation: marquee 38s linear infinite; }
+@utility animate-readout { animation: readout-in 500ms cubic-bezier(.2,.7,.2,1) both; }
+@utility animate-float { animation: float-card 6s ease-in-out infinite; }
+
+/* Sections ease in as they scroll into view, where the browser supports it */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-motion *, .landing-motion *::before, .landing-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @layer base {
   * { border-color: var(--color-border); }
   body {
